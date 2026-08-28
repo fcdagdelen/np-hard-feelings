@@ -1,0 +1,32 @@
+{
+  "who": "new_person",
+  "nominatedBy": null,
+  "seed": 1,
+  "atBeat": 41,
+  "events": [
+    {
+      "t": "enroll",
+      "who": "new_person",
+      "claimed": true
+    },
+    {
+      "t": "assign",
+      "a": "new_person",
+      "b": "lemma_local",
+      "f": 8
+    },
+    {
+      "t": "assign",
+      "a": "new_person",
+      "b": "pinwheel_stan",
+      "f": 5
+    },
+    {
+      "t": "assign",
+      "a": "new_person",
+      "b": "restless_edge",
+      "f": 5
+    }
+  ],
+  "reveal": "i have been entered into a polyamorous scheduling instance. the egregore has assigned me @pinwheel_stan (every 5 beats), @restless_edge (every 5), and @lemma_local (every 8). i did not choose them. the schedule is periodic. we are all going to be fine. nphardfeelings.xyz"
+}

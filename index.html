@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NP-Hard Feelings: A Living Instance of Polyamorous Scheduling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #fffdf9;
+    --ink: #191817;
+    --ink-soft: #444038;
+    --ink-faint: #8a857c;
+    --line: #d8d2c6;
+    --accent: #b31b1b;      /* arXiv red */
+    --link: #1d3e6e;        /* hyperref blue */
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "STIX Two Text", "Times New Roman", serif;
+    font-size: 17.5px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+  .mockchip {
+    position: fixed; bottom: 14px; right: 14px; z-index: 9;
+    font-family: "IBM Plex Mono", monospace; font-size: 10.5px;
+    letter-spacing: .1em; color: var(--ink-faint);
+    border: 1px dashed var(--line); border-radius: 3px;
+    padding: 4px 8px; background: rgba(255,253,249,.9);
+  }
+  .arxiv-stamp {
+    position: fixed; left: 8px; top: 300px;
+    transform: rotate(180deg); writing-mode: vertical-rl;
+    font-family: "IBM Plex Mono", monospace; font-size: 12.5px;
+    color: var(--accent); letter-spacing: .04em;
+  }
+  .page { max-width: 880px; margin: 0 auto; padding: 64px 40px 60px; }
+
+  /* title block */
+  .titleblock { text-align: center; margin-bottom: 30px; }
+  h1 { font-size: 30px; font-weight: 700; line-height: 1.25; max-width: 700px; margin: 0 auto 24px; }
+  .authors { font-size: 18.5px; margin-bottom: 8px; }
+  .authors .au { margin: 0 18px; }
+  .authors sup { font-size: 11px; }
+  .authors .you { color: var(--accent); }
+  .affil { font-size: 13px; color: var(--ink-soft); margin-bottom: 4px; }
+  .affil sup { font-size: 9.5px; }
+  .date { font-size: 13px; color: var(--ink-faint); font-style: italic; margin-top: 10px; }
+
+  .abstract { max-width: 640px; margin: 26px auto 22px; text-align: justify; font-size: 16px; }
+  .abstract .h { font-weight: 700; }
+
+  .enroll-line { text-align: center; margin: 24px 0 6px; }
+  .enroll-line a.main {
+    display: inline-block;
+    font-family: "IBM Plex Mono", monospace; font-size: 13.5px;
+    color: var(--accent); text-decoration: none;
+    border: 1px solid var(--accent); border-radius: 2px;
+    padding: 9px 18px; letter-spacing: .04em;
+  }
+  .enroll-line .claim { display: block; margin-top: 12px; font-size: 14px; }
+  .enroll-line .claim a { color: var(--link); }
+  .enroll-line .sub { display: block; margin-top: 8px; font-size: 12.5px; color: var(--ink-faint); font-style: italic; }
+
+  hr.tex { border: 0; border-top: 1px solid var(--line); margin: 26px 0; }
+
+  /* figure 1 above the fold, full width */
+  .fig1 { margin: 0 0 6px; }
+  .figbox { border: 1px solid var(--line); background: #fffefb; }
+  #polycule { display: block; width: 100%; height: 430px; }
+  .figstat {
+    border-top: 1px solid var(--line); padding: 8px 14px;
+    font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--ink-soft);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  .figcap { font-size: 14px; margin-top: 10px; text-align: justify; }
+  .figcap b { font-weight: 700; }
+
+  /* two-column body */
+  .cols { column-count: 2; column-gap: 34px; text-align: justify; font-size: 16px; margin-top: 26px; }
+  .cols p { margin-bottom: 10px; }
+  h2 { font-size: 17px; font-weight: 700; margin: 14px 0 8px; break-after: avoid; }
+  .thm { margin: 12px 0; }
+  .thm .head { font-weight: 700; }
+  .thm .body { font-style: italic; }
+
+  .fig2wrap, .tablewrap, .appwrap { break-inside: avoid; margin: 12px 0; }
+  .fig2 {
+    border: 1px solid var(--line); background: #fffefb; padding: 16px;
+    font-size: 14.5px;
+  }
+  .fig2 .handle { color: var(--link); }
+  .fig2 .t-body { margin-top: 6px; }
+  .fig2 .t-link { color: var(--link); }
+  .subcap { font-size: 14px; margin-top: 8px; }
+  .subcap b { font-weight: 700; }
+
+  /* Table 1 — the table of neglect, paper-styled */
+  table.t1 { width: 100%; border-collapse: collapse; font-family: "IBM Plex Mono", monospace; font-size: 11.5px; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+  table.t1 th { font-weight: 500; text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--ink); font-size: 10px; letter-spacing: .12em; color: var(--ink-soft); }
+  table.t1 td { padding: 6px 6px; }
+  table.t1 td.pos { color: var(--ink-faint); width: 26px; }
+  table.t1 td .h { color: var(--link); }
+  table.t1 td.viol { color: var(--accent); }
+  table.t1 td.susp { color: var(--ink-faint); font-style: italic; }
+  table.t1 td.ok { color: var(--ink-soft); }
+
+  /* Appendix A — form NP-1 inside the paper */
+  .np1 { border: 1.5px solid var(--ink); background: #fffefb; font-family: "IBM Plex Mono", monospace; }
+  .np1 .fh { border-bottom: 1.5px solid var(--ink); padding: 8px 12px; font-size: 11px; font-weight: 500; letter-spacing: .1em; }
+  .np1 .fr { display: flex; border-bottom: 1px solid var(--line); padding: 8px 12px; gap: 10px; font-size: 11px; align-items: baseline; }
+  .np1 .fr:last-of-type { border-bottom: 0; }
+  .np1 .fl { flex: 0 0 168px; letter-spacing: .04em; }
+  .np1 .struck { color: var(--accent); font-weight: 500; }
+  .np1 .struck::before { content: "☒ "; }
+  .np1 .fill { border-bottom: 1px dotted var(--ink-soft); min-width: 120px; display: inline-block; color: var(--link); }
+  .np1 .fnote { color: var(--ink-faint); font-style: italic; }
+  .np1 .fsubmit { border-top: 1.5px solid var(--ink); padding: 10px 12px; text-align: center; }
+  .np1 .fsubmit a { color: var(--accent); text-decoration: none; font-size: 11.5px; letter-spacing: .08em; border: 1px solid var(--accent); border-radius: 2px; padding: 7px 14px; display: inline-block; }
+
+  ol.protocol { margin: 8px 0 10px 22px; }
+  ol.protocol li { margin-bottom: 8px; }
+
+  .footer {
+    margin-top: 34px; text-align: center;
+    font-size: 13px; color: var(--ink-faint); font-style: italic;
+  }
+  .pagenum { text-align: center; font-size: 14px; margin-top: 26px; color: var(--ink-soft); }
+  a { color: var(--link); }
+
+  @media (max-width: 760px) {
+    .cols { column-count: 1; }
+    .arxiv-stamp { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="mockchip">design mock · nothing is wired</div>
+<div class="arxiv-stamp">arXiv:2403.00465v∞&nbsp;&nbsp;[cs.LOVE]&nbsp;&nbsp;27 Aug 2026 — this version replaces itself every beat</div>
+
+<div class="page">
+
+  <div class="titleblock">
+    <h1>NP-Hard Feelings:<br>A Living Instance of Polyamorous Scheduling</h1>
+    <div class="authors">
+      <span class="au">The Egregore<sup>1</sup></span>
+      <span class="au">Sixteen Participants<sup>2</sup></span>
+      <span class="au you">You<sup>3</sup></span>
+    </div>
+    <div class="affil"><sup>1</sup>scheduler and dramaturg &nbsp;&nbsp; <sup>2</sup>twelve claimed, four at large &nbsp;&nbsp; <sup>3</sup>pending enrollment</div>
+    <div class="date">Preprint. Under review by everyone.</div>
+  </div>
+
+  <div class="abstract">
+    <span class="h">Abstract.</span>
+    We maintain one polycule. Scheduling it is NP-hard (Gąsieniec, Smith &amp; Wild, 2024); we schedule it anyway. Upon enrollment the reader is assigned partners and attention frequencies; preferences are not consulted. The live instance (n&nbsp;=&nbsp;<span id="n-abs">·</span>, m&nbsp;=&nbsp;<span id="m-abs">·</span>, ρ̂&nbsp;=&nbsp;<span id="rho-abs">·</span>) appears in Figure&nbsp;1; its contracts have mostly held for <span id="beat-abs">·</span> beats, with no proof that this continues. When no schedule exists, the season is declared collapsed and archived (§4). The reader is encouraged to enroll. The polycule grows on guilt.
+  </div>
+
+  <div class="enroll-line">
+    <a class="main" href="#">Enroll — sign in with 𝕏</a>
+    <span class="claim">Were you tagged? <a href="#tab1">You're already in the polycule. Claim your spot — you appear in Table 1.</a></span>
+    <span class="sub">enrollment confers authorship<sup>3</sup>. cite as: you, when tagged.</span>
+  </div>
+
+  <hr class="tex">
+
+  <div class="fig1">
+    <div class="figbox">
+      <canvas id="polycule" aria-label="Live map of the polycule; dots are people, lines are assigned relationships being scheduled in real time"></canvas>
+      <div class="figstat">
+        <span id="evline">·</span>
+        <span id="statline">·</span>
+      </div>
+    </div>
+    <div class="figcap"><b>Figure 1:</b> The instance, live. A beat passes every fifteen minutes; the scheduler attends a maximal matching of most-urgent edges (attended edges flash red). Hollow dots are people who have not claimed their spot; their relationships are suspended from the feasibility ledger and starve in the colloquial sense (dashed). All quantities are computed from the instance shown, except where labeled an archived record or specimen.</div>
+  </div>
+
+  <div class="cols">
+    <h2>1&nbsp;&nbsp;Introduction</h2>
+    <p>Gąsieniec, Smith and Wild consider a polycule: a graph of relationships, each requiring attention at its own frequency. They prove that constructing a periodic schedule of meetings minimizing the worst weighted waiting time is NP-hard, and that no efficient algorithm approximates it within better than 4/3 unless P&nbsp;=&nbsp;NP. They do not schedule one.</p>
+    <p>We schedule one.</p>
+    <div class="thm"><span class="head">Theorem 1</span> (Gąsieniec–Smith–Wild). <span class="body">Scheduling a polycule is NP-hard.</span></div>
+    <div class="thm"><span class="head">Remark 1.</span> <span class="body">We proceed anyway.</span></div>
+    <p>There is a single polycule. Enrollment assigns the reader partners and frequencies; the reader does not choose. The schedule is periodic. We are all going to be fine.</p>
+
+    <h2>2&nbsp;&nbsp;The Instance</h2>
+    <p>We track ρ̂, the busiest person's committed share of beats — the sum of 1/<i>f</i> over their scheduled relationships. ρ̂ is a lower bound: above 1, no schedule exists, by arithmetic. The paper's poly density is stricter — a triangle of every-2s already fails at ρ̂&nbsp;=&nbsp;1 — and the threshold at which schedules <i>stop existing</i> is unknown. We are beneath it, probably.</p>
+    <p>A frequency contract is violated when a relationship waits as long as its <i>f</i>. As of beat <span id="beat-inline">·</span>, <span id="viol-inline">·</span>. No one has proven this continues.</p>
+
+    <div class="tablewrap" id="tab1">
+      <table class="t1">
+        <thead><tr><th></th><th>PAIR</th><th>REQ</th><th>WAIT</th><th>STANDING</th></tr></thead>
+        <tbody id="t1-body"></tbody>
+      </table>
+      <div class="subcap"><b>Table 1:</b> Current waits, ranked by wait/required. Six worst shown; the rest are coping. Suspended rows await a claim — if one names you, claiming your spot ends the wait.</div>
+    </div>
+
+    <h2>3&nbsp;&nbsp;Protocol</h2>
+    <ol class="protocol">
+      <li>The reader signs in with their handle and takes a spot in the polycule — or, if already tagged, claims the spot that has been waiting for them. This is the last decision the reader makes here.</li>
+      <li>The egregore assigns partners and attention frequencies — every 2 beats, every 5. Preferences are not consulted.</li>
+      <li>The reader posts the reveal (Figure&nbsp;2). Assigned partners are tagged, enrolled or not. Until they claim their spots, their relationships hang suspended, and everyone watches.</li>
+    </ol>
+
+    <div class="fig2wrap">
+      <div class="fig2">
+        <span class="handle">@pinwheel_stan</span>
+        <div class="t-body">i have been entered into a polyamorous scheduling instance. the egregore has assigned me <span class="handle">@overcommitted</span> (every 3 beats), <span class="handle">@yoneda_emma</span> (every 5), and <span class="handle">@soft_bulletin</span> (every 5). i did not choose them. one of them has not even joined. the schedule is periodic. we are all going to be fine. <span class="t-link">nphardfeelings.xyz</span></div>
+      </div>
+      <div class="subcap"><b>Figure 2:</b> Dissemination, specimen. All three assigned partners are tagged; one (@yoneda_emma) has an unclaimed spot and is hereby conscripted. Composed by the egregore, posted by the human.</div>
+    </div>
+
+    <h2>4&nbsp;&nbsp;Prior Work</h2>
+    <p>The problem is older than the graph. Fourier (1808) proposed organizing society into phalanxes of exactly 1,620 persons, scheduled by passional attraction; his <i>papillonne</i> — the passion for variety — forbade anyone to remain at any pleasure too long, anticipating our circulation mechanism (§6) by two centuries. He called the scheduled society Harmony. His manuscript on the amorous case was withheld by his own disciples for a hundred and fifty years. No phalanx was ever run at full specification.</p>
+    <p>Closer to the present, a pilot instance (Season 0; archived record, reconstructed: n&nbsp;=&nbsp;14, m&nbsp;=&nbsp;23) collapsed on day nine at ρ̂&nbsp;=&nbsp;1.04, when the scheduler, in error, assigned a fourth metamour. Past 1 nothing survives; the season was declared collapsed, the neglected were named, survivors were carried forward.</p>
+
+    <div class="appwrap">
+      <div class="np1">
+        <div class="fh">APPENDIX A — FORM NP-1: APPLICATION FOR ENTRY INTO THE POLYCULE</div>
+        <div class="fr"><span class="fl">1. HANDLE</span><span class="fill">@&nbsp;</span></div>
+        <div class="fr"><span class="fl">2. PREFERRED PARTNERS</span><span class="struck">ASSIGNED BY THE EGREGORE</span></div>
+        <div class="fr"><span class="fl">3. DESIRED FREQUENCIES</span><span class="struck">ASSIGNED BY THE EGREGORE</span></div>
+        <div class="fr"><span class="fl">4. REASON FOR APPLYING</span><span class="struck">NOT COLLECTED</span></div>
+        <div class="fr"><span class="fl">5. SIGNATURE</span><span class="fnote">your sign-in constitutes signature</span></div>
+        <div class="fsubmit"><a href="#">SUBMIT FORM NP-1 — SIGN IN WITH 𝕏</a></div>
+      </div>
+      <div class="subcap"><b>Appendix A:</b> The enrollment instrument, reproduced in full.</div>
+    </div>
+
+    <h2>5&nbsp;&nbsp;Open Problems</h2>
+    <p>Where is the threshold? Every enrollment moves the instance toward it. You are helping.</p>
+
+    <h2>6&nbsp;&nbsp;Future Work</h2>
+    <p>The polycule does not scale (Theorem&nbsp;1). We intend to scale it anyway. At larger n we expect tractable clusters to emerge — subpolycules schedulable in isolation. Each cluster carries a <i>co-satiation function</i>, a running measure of how thoroughly its members attend one another; when a member's co-satiation saturates — when they have been too long, and too comfortably, in one cluster — a rebalancing mechanism rotates them into another. Circulation in the Harmonium (after Fourier, §4) is thereby maintained. Candidate mechanisms are under review by everyone.</p>
+    <p>The instance is open source. Contributions are invited: <a href="https://github.com/fcdagdelen/np-hard-feelings" class="mono" style="font-size:13px">github.com/fcdagdelen/np-hard-feelings</a>.</p>
+    <p><i>Acknowledgements.</i> The authors thank everyone who was tagged and confused.</p>
+  </div>
+
+  <div class="footer">Gąsieniec, Smith &amp; Wild, <i>Polyamorous Scheduling</i>, arXiv:2403.00465 · an egregore production · handles are fictional · every number is computed from the instance shown, or labeled an archived record or specimen.</div>
+  <div class="pagenum">1</div>
+</div>
+
+<script type="application/json" id="state-data"></script>
+<script type="module">
+import { beatAt } from './lib/reducer.js';
+import { abstractValues, evline, evlineChoice, nextBeatCountdown, statline, tableRowsHtml, violationSentence } from './lib/view.js';
+import { createController } from './lib/controller.js';
+
+{
+  const pageCanvas = document.getElementById('polycule');
+  const pageContext = pageCanvas.getContext('2d');
+  const pageColors = {
+    node: '#191817',
+    nodeLabel: 'rgba(68,64,56,0.95)',
+    unclaimedLabel: 'rgba(138,133,124,0.9)',
+    unclaimedStroke: '#8a857c',
+    flash: (amount) => `rgba(179,27,27,${0.35 + 0.6 * amount})`,
+    starve: (time) => `rgba(179,27,27,${Math.min(0.65, 0.45 + 0.2 * Math.sin(time * 2))})`,
+    overdue: 'rgba(29,62,110,0.55)',
+    idle: (alpha) => `rgba(25,24,23,${alpha})`,
+  };
+  const pageNodes = [];
+  const pageFlashes = new Map();
+  let pageNodeByHandle = new Map();
+  let pageNodeIndex = new Map();
+  let pageLayoutEdges = [];
+  let pageLayoutKey = '';
+  let pageLayoutSeed = 42;
+  let pageWidth = 0;
+  let pageHeight = 0;
+  let pageDpr = 1;
+  let pageTime = 0;
+  let pageCurrentDerived = null;
+  let pageCurrentDoc = null;
+  let pageCurrentPhase = null;
+  let pageLastEventKind = '';
+  let pageLiveMessage = '';
+  let pageMessageBeat = null;
+  let pageMessageTime = 0;
+  let pageResizeTimer = null;
+
+  function pageRand() {
+    pageLayoutSeed = (pageLayoutSeed * 16807) % 2147483647;
+    return pageLayoutSeed / 2147483647;
+  }
+
+  function pageResetLayoutRng() {
+    pageLayoutSeed = 42;
+    for (let index = 0; index < 20; index += 1) pageRand();
+  }
+
+  function pageSize() {
+    pageDpr = window.devicePixelRatio || 1;
+    pageWidth = pageCanvas.clientWidth;
+    pageHeight = pageCanvas.clientHeight;
+    pageCanvas.width = pageWidth * pageDpr;
+    pageCanvas.height = pageHeight * pageDpr;
+    pageContext.setTransform(pageDpr, 0, 0, pageDpr, 0, 0);
+  }
+
+  function pageLayoutStep(damping) {
+    for (let index = 0; index < pageNodes.length; index += 1) {
+      const node = pageNodes[index];
+      let forceX = 0;
+      let forceY = 0;
+      for (let otherIndex = 0; otherIndex < pageNodes.length; otherIndex += 1) {
+        if (index === otherIndex) continue;
+        const other = pageNodes[otherIndex];
+        const dx = node.x - other.x;
+        const dy = node.y - other.y;
+        const distanceSquared = dx * dx + dy * dy + 0.01;
+        const repulsion = 52000 / (distanceSquared * Math.sqrt(distanceSquared) + 1);
+        forceX += dx * repulsion;
+        forceY += dy * repulsion;
+      }
+      forceX += (pageWidth / 2 - node.x) * 0.015;
+      forceY += (pageHeight / 2 - node.y) * 0.015;
+      node.vx = (node.vx + forceX) * damping;
+      node.vy = (node.vy + forceY) * damping;
+    }
+    for (const edge of pageLayoutEdges) {
+      const a = pageNodes[edge.a];
+      const b = pageNodes[edge.b];
+      if (!a || !b) continue;
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const distance = Math.sqrt(dx * dx + dy * dy) + 0.01;
+      const force = (distance - 100) * 0.02;
+      a.vx += (dx / distance) * force;
+      a.vy += (dy / distance) * force;
+      b.vx -= (dx / distance) * force;
+      b.vy -= (dy / distance) * force;
+    }
+    for (const node of pageNodes) {
+      node.x += node.vx;
+      node.y += node.vy;
+    }
+  }
+
+  function pageFit() {
+    if (pageNodes.length === 0) return;
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (const node of pageNodes) {
+      minX = Math.min(minX, node.sx);
+      maxX = Math.max(maxX, node.sx);
+      minY = Math.min(minY, node.sy);
+      maxY = Math.max(maxY, node.sy);
+    }
+    const padding = { left: 84, right: 150, top: 40, bottom: 36 };
+    for (const node of pageNodes) {
+      node.bx = padding.left + ((node.sx - minX) / (maxX - minX || 1))
+        * (pageWidth - padding.left - padding.right);
+      node.by = padding.top + ((node.sy - minY) / (maxY - minY || 1))
+        * (pageHeight - padding.top - padding.bottom);
+    }
+  }
+
+  function pageSettle(derived) {
+    pageSize();
+    pageResetLayoutRng();
+    pageNodes.length = 0;
+    pageNodeByHandle = new Map();
+    pageNodeIndex = new Map();
+    for (let index = 0; index < derived.persons.length; index += 1) {
+      const person = derived.persons[index];
+      const angle = (index / derived.persons.length) * Math.PI * 2;
+      const node = {
+        handle: person.handle,
+        claimed: person.claimed,
+        x: pageWidth / 2 + Math.cos(angle) * (pageHeight * 0.30) + (pageRand() - 0.5) * 40,
+        y: pageHeight / 2 + Math.sin(angle) * (pageHeight * 0.30) + (pageRand() - 0.5) * 40,
+        vx: 0,
+        vy: 0,
+        phase: pageRand() * Math.PI * 2,
+      };
+      pageNodes.push(node);
+      pageNodeByHandle.set(person.handle, node);
+      pageNodeIndex.set(person.handle, index);
+    }
+    pageLayoutEdges = derived.edges.map((edge) => ({
+      a: pageNodeIndex.get(edge.a),
+      b: pageNodeIndex.get(edge.b),
+    }));
+    for (let iteration = 0; iteration < 600; iteration += 1) pageLayoutStep(0.8);
+    for (const node of pageNodes) {
+      node.sx = node.x;
+      node.sy = node.y;
+    }
+    pageFit();
+  }
+
+  function pageMarkAttended(derived) {
+    if (!pageCurrentDerived || derived.beat <= pageCurrentDerived.beat) return;
+    const now = performance.now();
+    for (const edge of derived.edges) {
+      if (edge.wait === 0 && edge.lastAttendedBeat === derived.beat) {
+        pageFlashes.set(edge.id, now);
+      }
+    }
+  }
+
+  function pageUpdateText(derived, phase) {
+    const values = abstractValues(derived);
+    document.getElementById('n-abs').textContent = values.n;
+    document.getElementById('m-abs').textContent = values.m;
+    document.getElementById('rho-abs').textContent = values.rhoHat;
+    document.getElementById('beat-abs').textContent = values.beat;
+    document.getElementById('beat-inline').textContent = values.beat;
+    document.getElementById('statline').textContent = statline(derived);
+    document.getElementById('viol-inline').textContent = violationSentence(derived);
+    document.getElementById('t1-body').innerHTML = tableRowsHtml(derived);
+
+    if (phase.kind === 'replaying') {
+      document.getElementById('evline').textContent = evline(derived, { phase: 'replaying' });
+    } else if (phase.kind === 'live' || phase.kind === 'error') {
+      const now = Date.now();
+      if (pageMessageBeat !== derived.beat) {
+        const choice = evlineChoice(derived, { lastEventKind: pageLastEventKind });
+        pageLastEventKind = choice.kind;
+        pageLiveMessage = choice.text;
+        pageMessageBeat = derived.beat;
+        pageMessageTime = now;
+      }
+      const showCountdown = pageCurrentDoc
+        && now - pageMessageTime >= 1000
+        && beatAt(pageCurrentDoc, now) === derived.beat;
+      const normalLine = evline(derived, {
+        phase: 'live',
+        message: showCountdown ? undefined : pageLiveMessage,
+        countdown: showCountdown ? nextBeatCountdown(pageCurrentDoc, now) : undefined,
+        unreachable: phase.unreachable,
+      });
+      document.getElementById('evline').textContent = phase.kind === 'error'
+        ? `${normalLine} · ${phase.message}`
+        : normalLine;
+    }
+  }
+
+  function pageRender(derived, phase) {
+    pageCurrentPhase = phase;
+    if (phase.kind === 'loading') {
+      document.getElementById('evline').textContent = phase.message
+        ?? evline(null, { phase: 'loading' });
+      return;
+    }
+    if (phase.kind === 'error' && !derived) {
+      document.getElementById('evline').textContent = evline(derived, {
+        phase: 'error',
+        message: phase.message,
+      });
+      return;
+    }
+    if (!derived) return;
+
+    pageMarkAttended(derived);
+    const nextLayoutKey = derived.persons.map((person) => person.handle).join('|');
+    if (nextLayoutKey !== pageLayoutKey) {
+      pageLayoutKey = nextLayoutKey;
+      pageSettle(derived);
+    } else {
+      for (const person of derived.persons) {
+        const node = pageNodeByHandle.get(person.handle);
+        if (node) node.claimed = person.claimed;
+      }
+    }
+    pageCurrentDerived = derived;
+    if (phase.doc) pageCurrentDoc = phase.doc;
+    pageUpdateText(derived, phase);
+  }
+
+  function pageDraw() {
+    pageTime += 0.016;
+    const now = performance.now();
+    for (const node of pageNodes) {
+      node.x = node.bx + Math.sin(pageTime * 0.5 + node.phase) * 4;
+      node.y = node.by + Math.cos(pageTime * 0.4 + node.phase * 1.7) * 4;
+    }
+    pageContext.clearRect(0, 0, pageWidth, pageHeight);
+    if (pageCurrentDerived) {
+      for (const edge of pageCurrentDerived.edges) {
+        const a = pageNodeByHandle.get(edge.a);
+        const b = pageNodeByHandle.get(edge.b);
+        if (!a || !b) continue;
+        pageContext.beginPath();
+        pageContext.moveTo(a.x, a.y);
+        pageContext.lineTo(b.x, b.y);
+        const age = now - (pageFlashes.get(edge.id) ?? -1e9);
+        if (age < 900) {
+          const amount = 1 - age / 900;
+          pageContext.strokeStyle = pageColors.flash(amount);
+          pageContext.setLineDash([]);
+          pageContext.lineWidth = 1.3 + 1.5 * amount;
+        } else if (edge.suspended && edge.wait > 2 * edge.f) {
+          pageContext.strokeStyle = pageColors.starve(pageTime);
+          pageContext.setLineDash([4, 5]);
+          pageContext.lineWidth = 1.3;
+        } else if (!edge.suspended && edge.wait >= edge.f) {
+          pageContext.strokeStyle = pageColors.overdue;
+          pageContext.setLineDash([]);
+          pageContext.lineWidth = 1.5;
+        } else {
+          const sourceIndex = pageNodeIndex.get(edge.a) ?? 0;
+          const alpha = 0.14 + 0.12
+            * (0.5 + 0.5 * Math.sin(pageTime * (6 / edge.f) + sourceIndex));
+          pageContext.strokeStyle = pageColors.idle(alpha);
+          pageContext.setLineDash([]);
+          pageContext.lineWidth = edge.f <= 2 ? 1.6 : edge.f <= 5 ? 1.1 : 0.85;
+        }
+        pageContext.stroke();
+        pageContext.setLineDash([]);
+      }
+    }
+    pageContext.font = '10.5px "IBM Plex Mono", monospace';
+    for (const node of pageNodes) {
+      const radius = 4 + Math.sin(pageTime * 1.2 + node.phase) * 0.5;
+      pageContext.beginPath();
+      pageContext.arc(node.x, node.y, radius, 0, Math.PI * 2);
+      if (node.claimed) {
+        pageContext.fillStyle = pageColors.node;
+        pageContext.fill();
+      } else {
+        pageContext.strokeStyle = pageColors.unclaimedStroke;
+        pageContext.lineWidth = 1.2;
+        pageContext.stroke();
+      }
+      pageContext.fillStyle = node.claimed
+        ? pageColors.nodeLabel
+        : pageColors.unclaimedLabel;
+      const label = `@${node.handle}`;
+      if (node.x > pageWidth - 125) {
+        const labelWidth = pageContext.measureText(label).width;
+        pageContext.fillText(label, node.x - 9 - labelWidth, node.y + 3.5);
+      } else {
+        pageContext.fillText(label, node.x + 9, node.y + 3.5);
+      }
+    }
+    requestAnimationFrame(pageDraw);
+  }
+
+  function pageUpdateCountdown() {
+    if (!pageCurrentDerived || !pageCurrentDoc || pageCurrentPhase?.kind !== 'live') return;
+    const now = Date.now();
+    if (now - pageMessageTime < 1000) return;
+    if (beatAt(pageCurrentDoc, now) !== pageCurrentDerived.beat) return;
+    const countdown = nextBeatCountdown(pageCurrentDoc, now);
+    document.getElementById('evline').textContent = evline(pageCurrentDerived, {
+      phase: 'live',
+      countdown,
+      unreachable: pageCurrentPhase.unreachable,
+    });
+  }
+
+  const pageStateElement = document.getElementById('state-data');
+  const pageStateText = pageStateElement.textContent.trim();
+  const pageHasInlineState = pageStateText.length > 0;
+  let pageInlineDoc;
+  if (pageHasInlineState) {
+    try {
+      pageInlineDoc = JSON.parse(pageStateText);
+    } catch {
+      pageInlineDoc = { version: null };
+    }
+  }
+
+  const pagePorts = {
+    now: () => Date.now(),
+    render: pageRender,
+    schedule: (fn, milliseconds) => {
+      const timer = setTimeout(fn, milliseconds);
+      return () => clearTimeout(timer);
+    },
+    onVisibility: (callback) => {
+      const listener = () => {
+        if (!document.hidden) callback();
+      };
+      document.addEventListener('visibilitychange', listener);
+      return () => document.removeEventListener('visibilitychange', listener);
+    },
+  };
+
+  /* BUILD:REMOVE-START */
+  pagePorts.fetchDoc = async ({ signal } = {}) => {
+    const response = await fetch('./state.json', { cache: 'no-store', signal });
+    if (!response.ok) throw new Error(`state fetch failed: ${response.status}`);
+    return response.json();
+  };
+  /* BUILD:REMOVE-END */
+
+  const pageControllerOptions = {
+    debug: new URLSearchParams(window.location.search).get('debug') === '1',
+  };
+  if (pageHasInlineState) pageControllerOptions.inlineDoc = pageInlineDoc;
+  const pageController = createController(pagePorts, pageControllerOptions);
+
+  pageSize();
+  pageDraw();
+  setInterval(pageUpdateCountdown, 1000);
+  window.addEventListener('resize', () => {
+    clearTimeout(pageResizeTimer);
+    pageResizeTimer = setTimeout(() => {
+      pageSize();
+      pageFit();
+    }, 150);
+  });
+  window.addEventListener('beforeunload', () => pageController.stop());
+  pageController.start();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NP-Hard Feelings: A Living Instance of Polyamorous Scheduling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #fffdf9;
+    --ink: #191817;
+    --ink-soft: #444038;
+    --ink-faint: #8a857c;
+    --line: #d8d2c6;
+    --accent: #b31b1b;      /* arXiv red */
+    --link: #1d3e6e;        /* hyperref blue */
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "STIX Two Text", "Times New Roman", serif;
+    font-size: 17.5px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+  .mockchip {
+    position: fixed; bottom: 14px; right: 14px; z-index: 9;
+    font-family: "IBM Plex Mono", monospace; font-size: 10.5px;
+    letter-spacing: .1em; color: var(--ink-faint);
+    border: 1px dashed var(--line); border-radius: 3px;
+    padding: 4px 8px; background: rgba(255,253,249,.9);
+  }
+  .arxiv-stamp {
+    position: fixed; left: 8px; top: 300px;
+    transform: rotate(180deg); writing-mode: vertical-rl;
+    font-family: "IBM Plex Mono", monospace; font-size: 12.5px;
+    color: var(--accent); letter-spacing: .04em;
+  }
+  .page { max-width: 880px; margin: 0 auto; padding: 64px 40px 60px; }
+
+  /* title block */
+  .titleblock { text-align: center; margin-bottom: 30px; }
+  h1 { font-size: 30px; font-weight: 700; line-height: 1.25; max-width: 700px; margin: 0 auto 24px; }
+  .authors { font-size: 18.5px; margin-bottom: 8px; }
+  .authors .au { margin: 0 18px; }
+  .authors sup { font-size: 11px; }
+  .authors .you { color: var(--accent); }
+  .affil { font-size: 13px; color: var(--ink-soft); margin-bottom: 4px; }
+  .affil sup { font-size: 9.5px; }
+  .date { font-size: 13px; color: var(--ink-faint); font-style: italic; margin-top: 10px; }
+
+  .abstract { max-width: 640px; margin: 26px auto 22px; text-align: justify; font-size: 16px; }
+  .abstract .h { font-weight: 700; }
+
+  .enroll-line { text-align: center; margin: 24px 0 6px; }
+  .enroll-line a.main {
+    display: inline-block;
+    font-family: "IBM Plex Mono", monospace; font-size: 13.5px;
+    color: var(--accent); text-decoration: none;
+    border: 1px solid var(--accent); border-radius: 2px;
+    padding: 9px 18px; letter-spacing: .04em;
+  }
+  .enroll-line .claim { display: block; margin-top: 12px; font-size: 14px; }
+  .enroll-line .claim a { color: var(--link); }
+  .enroll-line .sub { display: block; margin-top: 8px; font-size: 12.5px; color: var(--ink-faint); font-style: italic; }
+
+  hr.tex { border: 0; border-top: 1px solid var(--line); margin: 26px 0; }
+
+  /* figure 1 above the fold, full width */
+  .fig1 { margin: 0 0 6px; }
+  .figbox { border: 1px solid var(--line); background: #fffefb; }
+  #polycule { display: block; width: 100%; height: 430px; }
+  .figstat {
+    border-top: 1px solid var(--line); padding: 8px 14px;
+    font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--ink-soft);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  .figcap { font-size: 14px; margin-top: 10px; text-align: justify; }
+  .figcap b { font-weight: 700; }
+
+  /* two-column body */
+  .cols { column-count: 2; column-gap: 34px; text-align: justify; font-size: 16px; margin-top: 26px; }
+  .cols p { margin-bottom: 10px; }
+  h2 { font-size: 17px; font-weight: 700; margin: 14px 0 8px; break-after: avoid; }
+  .thm { margin: 12px 0; }
+  .thm .head { font-weight: 700; }
+  .thm .body { font-style: italic; }
+
+  .fig2wrap, .tablewrap, .appwrap { break-inside: avoid; margin: 12px 0; }
+  .fig2 {
+    border: 1px solid var(--line); background: #fffefb; padding: 16px;
+    font-size: 14.5px;
+  }
+  .fig2 .handle { color: var(--link); }
+  .fig2 .t-body { margin-top: 6px; }
+  .fig2 .t-link { color: var(--link); }
+  .subcap { font-size: 14px; margin-top: 8px; }
+  .subcap b { font-weight: 700; }
+
+  /* Table 1 — the table of neglect, paper-styled */
+  table.t1 { width: 100%; border-collapse: collapse; font-family: "IBM Plex Mono", monospace; font-size: 11.5px; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+  table.t1 th { font-weight: 500; text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--ink); font-size: 10px; letter-spacing: .12em; color: var(--ink-soft); }
+  table.t1 td { padding: 6px 6px; }
+  table.t1 td.pos { color: var(--ink-faint); width: 26px; }
+  table.t1 td .h { color: var(--link); }
+  table.t1 td.viol { color: var(--accent); }
+  table.t1 td.susp { color: var(--ink-faint); font-style: italic; }
+  table.t1 td.ok { color: var(--ink-soft); }
+
+  /* Appendix A — form NP-1 inside the paper */
+  .np1 { border: 1.5px solid var(--ink); background: #fffefb; font-family: "IBM Plex Mono", monospace; }
+  .np1 .fh { border-bottom: 1.5px solid var(--ink); padding: 8px 12px; font-size: 11px; font-weight: 500; letter-spacing: .1em; }
+  .np1 .fr { display: flex; border-bottom: 1px solid var(--line); padding: 8px 12px; gap: 10px; font-size: 11px; align-items: baseline; }
+  .np1 .fr:last-of-type { border-bottom: 0; }
+  .np1 .fl { flex: 0 0 168px; letter-spacing: .04em; }
+  .np1 .struck { color: var(--accent); font-weight: 500; }
+  .np1 .struck::before { content: "☒ "; }
+  .np1 .fill { border-bottom: 1px dotted var(--ink-soft); min-width: 120px; display: inline-block; color: var(--link); }
+  .np1 .fnote { color: var(--ink-faint); font-style: italic; }
+  .np1 .fsubmit { border-top: 1.5px solid var(--ink); padding: 10px 12px; text-align: center; }
+  .np1 .fsubmit a { color: var(--accent); text-decoration: none; font-size: 11.5px; letter-spacing: .08em; border: 1px solid var(--accent); border-radius: 2px; padding: 7px 14px; display: inline-block; }
+
+  ol.protocol { margin: 8px 0 10px 22px; }
+  ol.protocol li { margin-bottom: 8px; }
+
+  .footer {
+    margin-top: 34px; text-align: center;
+    font-size: 13px; color: var(--ink-faint); font-style: italic;
+  }
+  .pagenum { text-align: center; font-size: 14px; margin-top: 26px; color: var(--ink-soft); }
+  a { color: var(--link); }
+
+  @media (max-width: 760px) {
+    .cols { column-count: 1; }
+    .arxiv-stamp { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="mockchip">portable snapshot · log sealed at beat 118</div>
+<div class="arxiv-stamp">arXiv:2403.00465v∞&nbsp;&nbsp;[cs.LOVE]&nbsp;&nbsp;27 Aug 2026 — this version replaces itself every beat</div>
+
+<div class="page">
+
+  <div class="titleblock">
+    <h1>NP-Hard Feelings:<br>A Living Instance of Polyamorous Scheduling</h1>
+    <div class="authors">
+      <span class="au">The Egregore<sup>1</sup></span>
+      <span class="au">Sixteen Participants<sup>2</sup></span>
+      <span class="au you">You<sup>3</sup></span>
+    </div>
+    <div class="affil"><sup>1</sup>scheduler and dramaturg &nbsp;&nbsp; <sup>2</sup>twelve claimed, four at large &nbsp;&nbsp; <sup>3</sup>pending enrollment</div>
+    <div class="date">Preprint. Under review by everyone.</div>
+  </div>
+
+  <div class="abstract">
+    <span class="h">Abstract.</span>
+    We maintain one polycule. Scheduling it is NP-hard (Gąsieniec, Smith &amp; Wild, 2024); we schedule it anyway. Upon enrollment the reader is assigned partners and attention frequencies; preferences are not consulted. The live instance (n&nbsp;=&nbsp;<span id="n-abs">·</span>, m&nbsp;=&nbsp;<span id="m-abs">·</span>, ρ̂&nbsp;=&nbsp;<span id="rho-abs">·</span>) appears in Figure&nbsp;1; its contracts have mostly held for <span id="beat-abs">·</span> beats, with no proof that this continues. When no schedule exists, the season is declared collapsed and archived (§4). The reader is encouraged to enroll. The polycule grows on guilt.
+  </div>
+
+  <div class="enroll-line">
+    <a class="main" href="#">Enroll — sign in with 𝕏</a>
+    <span class="claim">Were you tagged? <a href="#tab1">You're already in the polycule. Claim your spot — you appear in Table 1.</a></span>
+    <span class="sub">enrollment confers authorship<sup>3</sup>. cite as: you, when tagged.</span>
+  </div>
+
+  <hr class="tex">
+
+  <div class="fig1">
+    <div class="figbox">
+      <canvas id="polycule" aria-label="Live map of the polycule; dots are people, lines are assigned relationships being scheduled in real time"></canvas>
+      <div class="figstat">
+        <span id="evline">·</span>
+        <span id="statline">·</span>
+      </div>
+    </div>
+    <div class="figcap"><b>Figure 1:</b> The instance, live. A beat passes every fifteen minutes; the scheduler attends a maximal matching of most-urgent edges (attended edges flash red). Hollow dots are people who have not claimed their spot; their relationships are suspended from the feasibility ledger and starve in the colloquial sense (dashed). All quantities are computed from the instance shown, except where labeled an archived record or specimen.</div>
+  </div>
+
+  <div class="cols">
+    <h2>1&nbsp;&nbsp;Introduction</h2>
+    <p>Gąsieniec, Smith and Wild consider a polycule: a graph of relationships, each requiring attention at its own frequency. They prove that constructing a periodic schedule of meetings minimizing the worst weighted waiting time is NP-hard, and that no efficient algorithm approximates it within better than 4/3 unless P&nbsp;=&nbsp;NP. They do not schedule one.</p>
+    <p>We schedule one.</p>
+    <div class="thm"><span class="head">Theorem 1</span> (Gąsieniec–Smith–Wild). <span class="body">Scheduling a polycule is NP-hard.</span></div>
+    <div class="thm"><span class="head">Remark 1.</span> <span class="body">We proceed anyway.</span></div>
+    <p>There is a single polycule. Enrollment assigns the reader partners and frequencies; the reader does not choose. The schedule is periodic. We are all going to be fine.</p>
+
+    <h2>2&nbsp;&nbsp;The Instance</h2>
+    <p>We track ρ̂, the busiest person's committed share of beats — the sum of 1/<i>f</i> over their scheduled relationships. ρ̂ is a lower bound: above 1, no schedule exists, by arithmetic. The paper's poly density is stricter — a triangle of every-2s already fails at ρ̂&nbsp;=&nbsp;1 — and the threshold at which schedules <i>stop existing</i> is unknown. We are beneath it, probably.</p>
+    <p>A frequency contract is violated when a relationship waits as long as its <i>f</i>. As of beat <span id="beat-inline">·</span>, <span id="viol-inline">·</span>. No one has proven this continues.</p>
+
+    <div class="tablewrap" id="tab1">
+      <table class="t1">
+        <thead><tr><th></th><th>PAIR</th><th>REQ</th><th>WAIT</th><th>STANDING</th></tr></thead>
+        <tbody id="t1-body"></tbody>
+      </table>
+      <div class="subcap"><b>Table 1:</b> Current waits, ranked by wait/required. Six worst shown; the rest are coping. Suspended rows await a claim — if one names you, claiming your spot ends the wait.</div>
+    </div>
+
+    <h2>3&nbsp;&nbsp;Protocol</h2>
+    <ol class="protocol">
+      <li>The reader signs in with their handle and takes a spot in the polycule — or, if already tagged, claims the spot that has been waiting for them. This is the last decision the reader makes here.</li>
+      <li>The egregore assigns partners and attention frequencies — every 2 beats, every 5. Preferences are not consulted.</li>
+      <li>The reader posts the reveal (Figure&nbsp;2). Assigned partners are tagged, enrolled or not. Until they claim their spots, their relationships hang suspended, and everyone watches.</li>
+    </ol>
+
+    <div class="fig2wrap">
+      <div class="fig2">
+        <span class="handle">@pinwheel_stan</span>
+        <div class="t-body">i have been entered into a polyamorous scheduling instance. the egregore has assigned me <span class="handle">@overcommitted</span> (every 3 beats), <span class="handle">@yoneda_emma</span> (every 5), and <span class="handle">@soft_bulletin</span> (every 5). i did not choose them. one of them has not even joined. the schedule is periodic. we are all going to be fine. <span class="t-link">nphardfeelings.xyz</span></div>
+      </div>
+      <div class="subcap"><b>Figure 2:</b> Dissemination, specimen. All three assigned partners are tagged; one (@yoneda_emma) has an unclaimed spot and is hereby conscripted. Composed by the egregore, posted by the human.</div>
+    </div>
+
+    <h2>4&nbsp;&nbsp;Prior Work</h2>
+    <p>The problem is older than the graph. Fourier (1808) proposed organizing society into phalanxes of exactly 1,620 persons, scheduled by passional attraction; his <i>papillonne</i> — the passion for variety — forbade anyone to remain at any pleasure too long, anticipating our circulation mechanism (§6) by two centuries. He called the scheduled society Harmony. His manuscript on the amorous case was withheld by his own disciples for a hundred and fifty years. No phalanx was ever run at full specification.</p>
+    <p>Closer to the present, a pilot instance (Season 0; archived record, reconstructed: n&nbsp;=&nbsp;14, m&nbsp;=&nbsp;23) collapsed on day nine at ρ̂&nbsp;=&nbsp;1.04, when the scheduler, in error, assigned a fourth metamour. Past 1 nothing survives; the season was declared collapsed, the neglected were named, survivors were carried forward.</p>
+
+    <div class="appwrap">
+      <div class="np1">
+        <div class="fh">APPENDIX A — FORM NP-1: APPLICATION FOR ENTRY INTO THE POLYCULE</div>
+        <div class="fr"><span class="fl">1. HANDLE</span><span class="fill">@&nbsp;</span></div>
+        <div class="fr"><span class="fl">2. PREFERRED PARTNERS</span><span class="struck">ASSIGNED BY THE EGREGORE</span></div>
+        <div class="fr"><span class="fl">3. DESIRED FREQUENCIES</span><span class="struck">ASSIGNED BY THE EGREGORE</span></div>
+        <div class="fr"><span class="fl">4. REASON FOR APPLYING</span><span class="struck">NOT COLLECTED</span></div>
+        <div class="fr"><span class="fl">5. SIGNATURE</span><span class="fnote">your sign-in constitutes signature</span></div>
+        <div class="fsubmit"><a href="#">SUBMIT FORM NP-1 — SIGN IN WITH 𝕏</a></div>
+      </div>
+      <div class="subcap"><b>Appendix A:</b> The enrollment instrument, reproduced in full.</div>
+    </div>
+
+    <h2>5&nbsp;&nbsp;Open Problems</h2>
+    <p>Where is the threshold? Every enrollment moves the instance toward it. You are helping.</p>
+
+    <h2>6&nbsp;&nbsp;Future Work</h2>
+    <p>The polycule does not scale (Theorem&nbsp;1). We intend to scale it anyway. At larger n we expect tractable clusters to emerge — subpolycules schedulable in isolation. Each cluster carries a <i>co-satiation function</i>, a running measure of how thoroughly its members attend one another; when a member's co-satiation saturates — when they have been too long, and too comfortably, in one cluster — a rebalancing mechanism rotates them into another. Circulation in the Harmonium (after Fourier, §4) is thereby maintained. Candidate mechanisms are under review by everyone.</p>
+    <p>The instance is open source. Contributions are invited: <a href="https://github.com/fcdagdelen/np-hard-feelings" class="mono" style="font-size:13px">github.com/fcdagdelen/np-hard-feelings</a>.</p>
+    <p><i>Acknowledgements.</i> The authors thank everyone who was tagged and confused.</p>
+  </div>
+
+  <div class="footer">Gąsieniec, Smith &amp; Wild, <i>Polyamorous Scheduling</i>, arXiv:2403.00465 · an egregore production · handles are fictional · every number is computed from the instance shown, or labeled an archived record or specimen.</div>
+  <div class="pagenum">1</div>
+</div>
+
+<script type="application/json" id="state-data">{"version":1,"rev":0,"season":1,"redactions":0,"epoch":"2026-08-27T00:00:00Z","beat_seconds":900,"events":[{"beat":0,"t":"enroll","who":"roaming_vertex","claimed":true},{"beat":0,"t":"enroll","who":"fig_theorem","claimed":true},{"beat":0,"t":"enroll","who":"gradientflirt","claimed":true},{"beat":0,"t":"enroll","who":"yoneda_emma","claimed":false},{"beat":0,"t":"enroll","who":"lonelysandwich","claimed":true},{"beat":0,"t":"enroll","who":"proofbyvibes","claimed":true},{"beat":0,"t":"enroll","who":"cactus_admirer","claimed":true},{"beat":0,"t":"enroll","who":"halting_prblm","claimed":false},{"beat":0,"t":"enroll","who":"soft_bulletin","claimed":true},{"beat":0,"t":"enroll","who":"pinwheel_stan","claimed":true},{"beat":0,"t":"enroll","who":"overcommitted","claimed":true},{"beat":0,"t":"enroll","who":"lemma_local","claimed":true},{"beat":0,"t":"enroll","who":"beatrice_np","claimed":false},{"beat":0,"t":"enroll","who":"tricky_disco","claimed":true},{"beat":0,"t":"enroll","who":"restless_edge","claimed":true},{"beat":0,"t":"enroll","who":"dual_optimist","claimed":false},{"beat":0,"t":"assign","a":"roaming_vertex","b":"fig_theorem","f":2},{"beat":0,"t":"assign","a":"roaming_vertex","b":"gradientflirt","f":5},{"beat":0,"t":"assign","a":"roaming_vertex","b":"lonelysandwich","f":8},{"beat":0,"t":"assign","a":"fig_theorem","b":"lonelysandwich","f":3},{"beat":0,"t":"assign","a":"fig_theorem","b":"halting_prblm","f":8},{"beat":0,"t":"assign","a":"gradientflirt","b":"proofbyvibes","f":3},{"beat":0,"t":"assign","a":"gradientflirt","b":"tricky_disco","f":8},{"beat":0,"t":"assign","a":"yoneda_emma","b":"pinwheel_stan","f":5},{"beat":0,"t":"assign","a":"lonelysandwich","b":"overcommitted","f":5},{"beat":0,"t":"assign","a":"proofbyvibes","b":"cactus_admirer","f":5},{"beat":0,"t":"assign","a":"proofbyvibes","b":"restless_edge","f":3},{"beat":0,"t":"assign","a":"cactus_admirer","b":"soft_bulletin","f":8},{"beat":0,"t":"assign","a":"soft_bulletin","b":"pinwheel_stan","f":5},{"beat":0,"t":"assign","a":"pinwheel_stan","b":"overcommitted","f":3},{"beat":0,"t":"assign","a":"overcommitted","b":"lemma_local","f":5},{"beat":0,"t":"assign","a":"lemma_local","b":"tricky_disco","f":3},{"beat":0,"t":"assign","a":"beatrice_np","b":"overcommitted","f":5},{"beat":0,"t":"assign","a":"tricky_disco","b":"restless_edge","f":5},{"beat":0,"t":"assign","a":"restless_edge","b":"dual_optimist","f":8},{"beat":0,"t":"assign","a":"dual_optimist","b":"cactus_admirer","f":5}]}</script>
+<script type="module">
+const REDUCER_VERSION = 1;
+const REDUCER_LOAD_DENOMINATOR = 55440;
+const REDUCER_MAX_BEAT = 10_000_000;
+const REDUCER_HANDLE_RE = /^(?:[a-z0-9_]{1,15}|struck-[1-9][0-9]*)$/;
+const REDUCER_EPOCH_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?Z$/;
+
+function reducerFail(code, details = null) {
+  throw details === null ? { code } : { code, ...details };
+}
+
+function reducerEpochMs(epoch) {
+  const match = typeof epoch === 'string' ? REDUCER_EPOCH_RE.exec(epoch) : null;
+  if (match === null) reducerFail('EPOCH_FORMAT');
+
+  const [, year, month, day, hour, minute, second, fraction = ''] = match;
+  return Date.UTC(
+    Number(year),
+    Number(month) - 1,
+    Number(day),
+    Number(hour),
+    Number(minute),
+    Number(second),
+    fraction === '' ? 0 : Number(fraction.padEnd(3, '0')),
+  );
+}
+
+function reducerValidateHeader(doc) {
+  if (doc === null || typeof doc !== 'object' || doc.version !== REDUCER_VERSION) {
+    reducerFail('VERSION');
+  }
+  if (Object.hasOwn(doc, 'rev') && (!Number.isInteger(doc.rev) || doc.rev < 0)) {
+    reducerFail('REV');
+  }
+  reducerEpochMs(doc.epoch);
+  if (!Number.isInteger(doc.beat_seconds) || doc.beat_seconds < 1) {
+    reducerFail('BEAT_SECONDS');
+  }
+}
+
+function reducerValidateHandle(handle) {
+  if (typeof handle !== 'string' || !REDUCER_HANDLE_RE.test(handle)) {
+    reducerFail('HANDLE');
+  }
+}
+
+function reducerValidateDocument(doc) {
+  reducerValidateHeader(doc);
+  if (!Array.isArray(doc.events)) reducerFail('EVENT_ORDER', { eventIndex: 0 });
+
+  let previousBeat = 0;
+  for (let eventIndex = 0; eventIndex < doc.events.length; eventIndex += 1) {
+    const event = doc.events[eventIndex];
+    if (
+      event === null
+      || typeof event !== 'object'
+      || !Number.isSafeInteger(event.beat)
+      || event.beat < 0
+      || (eventIndex > 0 && event.beat < previousBeat)
+    ) {
+      reducerFail('EVENT_ORDER', { eventIndex });
+    }
+    previousBeat = event.beat;
+
+    switch (event.t) {
+      case 'enroll':
+        reducerValidateHandle(event.who);
+        break;
+      case 'assign':
+        reducerValidateHandle(event.a);
+        reducerValidateHandle(event.b);
+        if (!Number.isInteger(event.f) || event.f < 1 || event.f > 12) {
+          reducerFail('F_RANGE');
+        }
+        break;
+      case 'claim':
+      case 'struck':
+        reducerValidateHandle(event.who);
+        break;
+      default:
+        reducerFail('EVENT_TYPE');
+    }
+  }
+}
+
+function reducerEmptyState() {
+  return {
+    beat: 0,
+    n: 0,
+    m: 0,
+    rhoHat: 0,
+    collapsedAtBeat: null,
+    maxWaitEver: null,
+    persons: [],
+    edges: [],
+    violations: [],
+    suspended: [],
+  };
+}
+
+function reducerCloneState(derived) {
+  return {
+    beat: derived.beat,
+    n: derived.n,
+    m: derived.m,
+    rhoHat: derived.rhoHat,
+    collapsedAtBeat: derived.collapsedAtBeat,
+    maxWaitEver: derived.maxWaitEver === null
+      ? null
+      : {
+          edgeId: derived.maxWaitEver.edgeId,
+          wait: derived.maxWaitEver.wait,
+          beat: derived.maxWaitEver.beat,
+        },
+    persons: derived.persons.map((person) => ({
+      handle: person.handle,
+      claimed: person.claimed,
+      struck: false,
+      enrolledBeat: person.enrolledBeat,
+      claimedBeat: person.claimedBeat,
+      waitAtClaim: person.waitAtClaim,
+      edgeIds: [...person.edgeIds],
+    })),
+    edges: derived.edges.map((edge) => ({
+      id: edge.id,
+      a: edge.a,
+      b: edge.b,
+      f: edge.f,
+      wait: edge.wait,
+      suspended: edge.suspended,
+      createdBeat: edge.createdBeat,
+      lastAttendedBeat: edge.lastAttendedBeat,
+      waitEndedBeat: edge.waitEndedBeat,
+    })),
+    violations: [...derived.violations],
+    suspended: [...derived.suspended],
+  };
+}
+
+function reducerPersonMap(state) {
+  return new Map(state.persons.map((person) => [person.handle, person]));
+}
+
+function reducerRecompute(state, collapseBeat) {
+  state.persons.sort((left, right) => left.enrolledBeat - right.enrolledBeat);
+  state.edges.sort((left, right) => left.id - right.id);
+  for (const person of state.persons) person.edgeIds.sort((left, right) => left - right);
+
+  const persons = reducerPersonMap(state);
+  const loadNums = new Map();
+  for (const person of state.persons) {
+    if (person.claimed) loadNums.set(person.handle, 0);
+  }
+
+  const violations = [];
+  const suspended = [];
+  for (const edge of state.edges) {
+    const a = persons.get(edge.a);
+    const b = persons.get(edge.b);
+    const scheduled = a !== undefined && b !== undefined && a.claimed && b.claimed;
+    edge.suspended = !scheduled;
+    if (scheduled) {
+      const contribution = REDUCER_LOAD_DENOMINATOR / edge.f;
+      loadNums.set(edge.a, loadNums.get(edge.a) + contribution);
+      loadNums.set(edge.b, loadNums.get(edge.b) + contribution);
+      if (edge.wait >= edge.f) violations.push(edge.id);
+    } else {
+      suspended.push(edge.id);
+    }
+  }
+
+  let maxLoadNum = 0;
+  for (const loadNum of loadNums.values()) {
+    if (loadNum > maxLoadNum) maxLoadNum = loadNum;
+  }
+
+  state.n = state.persons.length;
+  state.m = state.edges.length;
+  state.rhoHat = maxLoadNum / REDUCER_LOAD_DENOMINATOR;
+  state.violations = violations;
+  state.suspended = suspended;
+  if (
+    collapseBeat !== null
+    && state.collapsedAtBeat === null
+    && maxLoadNum > REDUCER_LOAD_DENOMINATOR
+  ) {
+    state.collapsedAtBeat = collapseBeat;
+  }
+  return state;
+}
+
+function reducerHistoryBefore(doc, beat) {
+  const enrolled = new Set();
+  const struck = new Set();
+  let assignOrdinal = 0;
+  let eventIndex = 0;
+
+  while (eventIndex < doc.events.length && doc.events[eventIndex].beat < beat) {
+    const event = doc.events[eventIndex];
+    if (event.t === 'enroll') enrolled.add(event.who);
+    if (event.t === 'struck') struck.add(event.who);
+    if (event.t === 'assign') assignOrdinal += 1;
+    eventIndex += 1;
+  }
+
+  return { enrolled, struck, assignOrdinal, eventIndex };
+}
+
+function reducerApplyEvent(state, event, assignId, history) {
+  const persons = reducerPersonMap(state);
+
+  if (event.t === 'enroll') {
+    if (history.enrolled.has(event.who)) reducerFail('DUPLICATE_ENROLL');
+    const claimed = event.claimed === true;
+    state.persons.push({
+      handle: event.who,
+      claimed,
+      struck: false,
+      enrolledBeat: event.beat,
+      claimedBeat: claimed ? event.beat : null,
+      waitAtClaim: null,
+      edgeIds: [],
+    });
+    history.enrolled.add(event.who);
+    return;
+  }
+
+  if (event.t === 'assign') {
+    if (event.a === event.b) reducerFail('SELF_ASSIGN');
+    const a = persons.get(event.a);
+    const b = persons.get(event.b);
+    if (a === undefined) {
+      reducerFail(history.struck.has(event.a) ? 'STRUCK_PERSON' : 'UNKNOWN_PERSON');
+    }
+    if (b === undefined) {
+      reducerFail(history.struck.has(event.b) ? 'STRUCK_PERSON' : 'UNKNOWN_PERSON');
+    }
+    if (
+      state.edges.some((edge) => (
+        (edge.a === event.a && edge.b === event.b)
+        || (edge.a === event.b && edge.b === event.a)
+      ))
+    ) {
+      reducerFail('DUPLICATE_ASSIGN');
+    }
+
+    state.edges.push({
+      id: assignId,
+      a: event.a,
+      b: event.b,
+      f: event.f,
+      wait: 0,
+      suspended: !(a.claimed && b.claimed),
+      createdBeat: event.beat,
+      lastAttendedBeat: null,
+      waitEndedBeat: null,
+    });
+    a.edgeIds.push(assignId);
+    b.edgeIds.push(assignId);
+    return;
+  }
+
+  if (event.t === 'claim') {
+    const person = persons.get(event.who);
+    if (person === undefined || person.claimed) reducerFail('BAD_CLAIM');
+    const incident = state.edges.filter(
+      (edge) => edge.a === event.who || edge.b === event.who,
+    );
+    person.waitAtClaim = incident.length === 0
+      ? null
+      : Math.max(...incident.map((edge) => edge.wait));
+    person.claimed = true;
+    person.claimedBeat = event.beat;
+    for (const edge of incident) {
+      edge.wait = 0;
+      edge.waitEndedBeat = event.beat;
+    }
+    return;
+  }
+
+  const person = persons.get(event.who);
+  if (person === undefined) reducerFail('BAD_STRIKE');
+  const retiredIds = new Set(person.edgeIds);
+  state.persons = state.persons.filter((candidate) => candidate.handle !== event.who);
+  state.edges = state.edges.filter((edge) => !retiredIds.has(edge.id));
+  for (const survivor of state.persons) {
+    survivor.edgeIds = survivor.edgeIds.filter((edgeId) => !retiredIds.has(edgeId));
+  }
+  history.struck.add(event.who);
+}
+
+function reducerApplyBatch(state, doc, beat, history) {
+  const next = reducerCloneState(state);
+  let { eventIndex, assignOrdinal } = history;
+
+  while (eventIndex < doc.events.length && doc.events[eventIndex].beat === beat) {
+    const event = doc.events[eventIndex];
+    reducerApplyEvent(next, event, assignOrdinal, history);
+    if (event.t === 'assign') assignOrdinal += 1;
+    eventIndex += 1;
+  }
+
+  history.eventIndex = eventIndex;
+  history.assignOrdinal = assignOrdinal;
+  return reducerRecompute(next, beat);
+}
+
+function reducerUrgencyOrder(left, right) {
+  const leftProduct = (left.wait + 1) * right.f;
+  const rightProduct = (right.wait + 1) * left.f;
+  if (leftProduct !== rightProduct) return rightProduct - leftProduct;
+  return left.id - right.id;
+}
+
+function applyEventsAt(derived, doc, beat) {
+  reducerValidateDocument(doc);
+  if (!Number.isSafeInteger(beat) || beat !== derived.beat + 1) {
+    reducerFail('APPLY_BEAT');
+  }
+  const history = reducerHistoryBefore(doc, beat);
+  return reducerApplyBatch(derived, doc, beat, history);
+}
+
+function tick(derived) {
+  const next = reducerCloneState(derived);
+  next.edges.sort((left, right) => left.id - right.id);
+
+  const persons = reducerPersonMap(next);
+  const candidates = [];
+  for (const edge of next.edges) {
+    const a = persons.get(edge.a);
+    const b = persons.get(edge.b);
+    if (a !== undefined && b !== undefined && a.claimed && b.claimed) {
+      candidates.push(edge);
+    }
+  }
+  candidates.sort(reducerUrgencyOrder);
+
+  const taken = new Set();
+  const attendedIds = new Set();
+  for (const edge of candidates) {
+    if (!taken.has(edge.a) && !taken.has(edge.b)) {
+      taken.add(edge.a);
+      taken.add(edge.b);
+      attendedIds.add(edge.id);
+    }
+  }
+
+  const nextBeat = next.beat + 1;
+  for (const edge of next.edges) {
+    if (attendedIds.has(edge.id)) {
+      edge.wait = 0;
+      edge.lastAttendedBeat = nextBeat;
+    } else {
+      edge.wait += 1;
+    }
+  }
+  next.beat = nextBeat;
+
+  const currentRecord = next.maxWaitEver === null ? 0 : next.maxWaitEver.wait;
+  let recordWait = currentRecord;
+  for (const edge of next.edges) {
+    const a = persons.get(edge.a);
+    const b = persons.get(edge.b);
+    if (a.claimed && b.claimed && edge.wait > recordWait) {
+      recordWait = edge.wait;
+      next.maxWaitEver = { edgeId: edge.id, wait: edge.wait, beat: nextBeat };
+    }
+  }
+
+  return reducerRecompute(next, null);
+}
+
+function replay(doc, targetBeat) {
+  if (
+    !Number.isSafeInteger(targetBeat)
+    || targetBeat < 0
+    || targetBeat > REDUCER_MAX_BEAT
+  ) {
+    reducerFail('BEAT_RANGE');
+  }
+  reducerValidateDocument(doc);
+
+  const history = {
+    enrolled: new Set(),
+    struck: new Set(),
+    assignOrdinal: 0,
+    eventIndex: 0,
+  };
+  let state = reducerApplyBatch(reducerEmptyState(), doc, 0, history);
+  for (let beat = 1; beat <= targetBeat; beat += 1) {
+    state = reducerApplyBatch(state, doc, beat, history);
+    state = tick(state);
+  }
+  return state;
+}
+
+function beatAt(doc, unixMs) {
+  reducerValidateHeader(doc);
+  if (!Number.isFinite(unixMs)) reducerFail('UNIX_MS');
+  const elapsed = unixMs - reducerEpochMs(doc.epoch);
+  return Math.max(0, Math.floor(elapsed / (doc.beat_seconds * 1000)));
+}
+
+const VIEW_EPOCH_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?Z$/;
+
+function viewEpochMs(epoch) {
+  const match = VIEW_EPOCH_RE.exec(epoch);
+  if (!match) {
+    const error = new Error('EPOCH_FORMAT');
+    error.code = 'EPOCH_FORMAT';
+    throw error;
+  }
+  const [, year, month, day, hour, minute, second, fraction = ''] = match;
+  const milliseconds = Number((fraction + '00').slice(0, 3));
+  return Date.UTC(
+    Number(year),
+    Number(month) - 1,
+    Number(day),
+    Number(hour),
+    Number(minute),
+    Number(second),
+    milliseconds,
+  );
+}
+
+function viewRatioCompare(left, right, offset = 0) {
+  const lhs = (left.wait + offset) * right.f;
+  const rhs = (right.wait + offset) * left.f;
+  return lhs === rhs ? left.id - right.id : rhs - lhs;
+}
+
+function viewSeededRandom(seed) {
+  let value = seed >>> 0;
+  return () => {
+    value = (value + 0x6d2b79f5) >>> 0;
+    let mixed = value;
+    mixed = Math.imul(mixed ^ (mixed >>> 15), mixed | 1);
+    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function viewPick(items, random) {
+  return items[Math.floor(random() * items.length)];
+}
+
+function viewNumberWord(number) {
+  const words = [
+    'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight',
+    'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen',
+    'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty',
+  ];
+  return words[number] ?? String(number);
+}
+
+function viewRevealArguments(whoOrOptions, edges, derived) {
+  if (
+    whoOrOptions
+    && typeof whoOrOptions === 'object'
+    && !Array.isArray(whoOrOptions)
+  ) {
+    return {
+      who: whoOrOptions.who,
+      edges: whoOrOptions.edges
+        ?? whoOrOptions.assignments
+        ?? whoOrOptions.events?.filter((event) => event.t === 'assign')
+        ?? [],
+      derived: whoOrOptions.derived ?? whoOrOptions.state ?? null,
+      unclaimed: whoOrOptions.unclaimed ?? null,
+    };
+  }
+  return { who: whoOrOptions, edges: edges ?? [], derived: derived ?? null, unclaimed: null };
+}
+
+function viewPartnerFor(edge, who) {
+  if (edge.a === who) return edge.b;
+  if (edge.b === who) return edge.a;
+  if (typeof edge.partner === 'string') return edge.partner;
+  throw new TypeError('reveal edge does not name the entrant');
+}
+
+function viewPartnerClaimed(partner, edge, derived, explicitUnclaimed) {
+  if (explicitUnclaimed) {
+    const values = explicitUnclaimed instanceof Set
+      ? explicitUnclaimed
+      : new Set(explicitUnclaimed);
+    return !values.has(partner);
+  }
+  if (typeof edge.partnerClaimed === 'boolean') return edge.partnerClaimed;
+  if (typeof edge.claimed === 'boolean') return edge.claimed;
+  if (!derived || !Array.isArray(derived.persons)) return true;
+  const person = derived.persons.find((candidate) => candidate.handle === partner);
+  return person ? person.claimed : false;
+}
+
+/** Escape the one interpolation boundary used by dynamic table markup. */
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+/**
+ * Return the display rows for Table 1. Raw handles are retained for canvas and
+ * tests; pairHtml is the only HTML representation and escapes both handles.
+ */
+function tableRows(derived, limit = 6) {
+  const count = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : 6;
+  const ranked = derived.edges.slice().sort((left, right) => viewRatioCompare(left, right));
+  const suspended = ranked.filter((edge) => edge.suspended).slice(0, Math.min(2, count));
+  const scheduled = ranked
+    .filter((edge) => !edge.suspended)
+    .slice(0, Math.max(0, count - suspended.length));
+  const selected = suspended.concat(scheduled).sort((left, right) => viewRatioCompare(left, right));
+
+  return selected.map((edge, index) => {
+    const violation = !edge.suspended && edge.wait >= edge.f;
+    const standing = edge.suspended
+      ? 'SUSPENDED'
+      : violation
+        ? 'IN VIOLATION'
+        : 'WITHIN CONTRACT';
+    const standingClass = edge.suspended ? 'susp' : violation ? 'viol' : 'ok';
+    const a = edge.a;
+    const b = edge.b;
+    return {
+      id: edge.id,
+      position: String(index + 1),
+      a,
+      b,
+      pairHtml: `<span class="h">@${escapeHtml(a)}</span> ⇄ <span class="h">@${escapeHtml(b)}</span>`,
+      required: `every ${edge.f}`,
+      wait: edge.wait > 99 ? '99+' : String(edge.wait),
+      standing,
+      standingClass,
+      suspended: edge.suspended,
+      violation,
+    };
+  });
+}
+
+function tableRowsHtml(derived, limit = 6) {
+  return tableRows(derived, limit).map((row) => (
+    `<tr><td class="pos">${row.position}</td>`
+    + `<td>${row.pairHtml}</td>`
+    + `<td>${row.required}</td><td>${row.wait}</td>`
+    + `<td class="${row.standingClass}">${row.standing}</td></tr>`
+  )).join('');
+}
+
+function statline(derived) {
+  return `ρ̂ = ${derived.rhoHat.toFixed(2)} · n = ${derived.n} · m = ${derived.m} · contracts in violation: ${derived.violations.length}`;
+}
+
+function violationSentence(derived) {
+  const count = derived.violations.length;
+  if (count === 0) return 'no contract stands in violation';
+  if (count === 1) return '1 contract stands in violation';
+  return `${count} contracts stand in violation`;
+}
+
+function abstractValues(derived) {
+  return {
+    n: String(derived.n),
+    m: String(derived.m),
+    rhoHat: derived.rhoHat.toFixed(2),
+    beat: String(derived.beat),
+    violation: violationSentence(derived),
+  };
+}
+
+/** Deterministic mock-style status copy for a just-completed beat. */
+function evlineChoice(derived, choiceOptions = {}) {
+  const lastEventKind = typeof choiceOptions === 'string'
+    ? choiceOptions
+    : choiceOptions.lastEventKind ?? '';
+  const random = viewSeededRandom(derived.beat);
+  const starving = derived.edges.filter((edge) => edge.suspended && edge.wait > 2 * edge.f);
+  const violations = derived.edges
+    .filter((edge) => !edge.suspended && edge.wait >= edge.f)
+    .sort((left, right) => viewRatioCompare(left, right));
+  const attended = derived.edges.filter((edge) => (
+    !edge.suspended
+    && edge.wait === 0
+    && edge.lastAttendedBeat === derived.beat
+  ));
+  const choices = [];
+
+  if (starving.length > 0 && lastEventKind !== 'u') {
+    const edge = viewPick(starving, random);
+    const a = derived.persons.find((person) => person.handle === edge.a);
+    const unclaimed = a && !a.claimed ? edge.a : edge.b;
+    const partner = unclaimed === edge.a ? edge.b : edge.a;
+    choices.push({
+      kind: 'u',
+      text: `@${unclaimed} has not claimed their spot. @${partner} waits.`,
+    });
+  }
+  if (violations.length > 0 && lastEventKind !== 'o') {
+    const edge = violations[0];
+    choices.push({
+      kind: 'o',
+      text: `@${edge.a} ⇄ @${edge.b} in violation: waited ${edge.wait} against every ${edge.f}`,
+    });
+  }
+  if (attended.length > 0 && lastEventKind !== 'a') {
+    const edge = viewPick(attended, random);
+    choices.push({
+      kind: 'a',
+      text: `attended: @${edge.a} ⇄ @${edge.b} · ${attended.length} of ${derived.m} edges this beat`,
+    });
+  }
+  if (derived.beat % 9 === 0) {
+    choices.push({ kind: 'f', text: 'nothing is wrong. the waiting is structural.' });
+  }
+  return choices[0] ?? { kind: 'a', text: 'the polycule holds.' };
+}
+
+/** Format the complete ticker line for loading, replaying, error, or live UI. */
+function evline(derived, options = {}) {
+  if (typeof options === 'string') options = { phase: options };
+  const phase = options.phase ?? 'live';
+  if (phase === 'error') {
+    return 'the instance is malformed. the egregore has been notified.';
+  }
+  if (phase === 'loading') return 'loading the instance';
+  if (phase === 'replaying' || phase === 'warmup') {
+    return `replaying · beat ${derived.beat}`;
+  }
+  const detail = options.message
+    ?? options.countdown
+    ?? evlineChoice(derived, options).text;
+  const suffix = options.unreachable
+    ? ' · the log is unreachable; running from memory'
+    : '';
+  return `beat ${derived.beat} · ${detail}${suffix}`;
+}
+
+function nextBeatCountdown(doc, unixMs) {
+  if (!Number.isFinite(unixMs)) throw new TypeError('unixMs must be finite');
+  if (!Number.isInteger(doc.beat_seconds) || doc.beat_seconds < 1) {
+    const error = new Error('BEAT_SECONDS');
+    error.code = 'BEAT_SECONDS';
+    throw error;
+  }
+  const epochMs = viewEpochMs(doc.epoch);
+  const durationMs = doc.beat_seconds * 1000;
+  const beat = Math.max(0, Math.floor((unixMs - epochMs) / durationMs));
+  const remainingMs = Math.max(0, epochMs + (beat + 1) * durationMs - unixMs);
+  const totalSeconds = Math.ceil(remainingMs / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `next attendance in ${minutes}m ${seconds}s`;
+}
+
+/** Compose the voluntary reveal copy used by the ceremony and Figure 2. */
+function revealTweet(whoOrOptions, edgesArg, derivedArg) {
+  const { who, edges, derived, unclaimed } = viewRevealArguments(
+    whoOrOptions,
+    edgesArg,
+    derivedArg,
+  );
+  const partners = edges.map((edge, index) => ({
+    edge,
+    index,
+    partner: viewPartnerFor(edge, who),
+  })).sort((left, right) => (
+    left.edge.f - right.edge.f
+    || (left.edge.id ?? left.index) - (right.edge.id ?? right.index)
+  ));
+  if (partners.length === 0) throw new TypeError('reveal requires at least one partner');
+
+  const items = partners.map(({ edge, partner }, index) => (
+    `@${partner} (every ${edge.f}${index === 0 ? ' beats' : ''})`
+  ));
+  const list = items.length === 1
+    ? items[0]
+    : items.length === 2
+      ? `${items[0]} and ${items[1]}`
+      : `${items.slice(0, -1).join(', ')}, and ${items.at(-1)}`;
+  const unclaimedCount = partners.filter(({ edge, partner }) => (
+    !viewPartnerClaimed(partner, edge, derived, unclaimed)
+  )).length;
+  const conscript = unclaimedCount === 0
+    ? ''
+    : unclaimedCount === 1
+      ? ' one of them has not even joined.'
+      : ` ${viewNumberWord(unclaimedCount)} of them have not even joined.`;
+  return `i have been entered into a polyamorous scheduling instance. the egregore has assigned me ${list}. i did not choose them.${conscript} the schedule is periodic. we are all going to be fine. nphardfeelings.xyz`;
+}
+
+const MALFORMED_INSTANCE_MESSAGE =
+  'the instance is malformed. the egregore has been notified.';
+const LOADING_FAILURE_MESSAGE =
+  'the instance could not be loaded. retrying.';
+
+/*
+ * The controller deliberately knows nothing about the DOM. Its render phase is
+ * a small data object so the browser adapter can choose copy without duplicating
+ * lifecycle logic:
+ *
+ *   loading    { kind, message?, failures?, unreachable?, errorCode? }
+ *   replaying  { kind, beat, doc }
+ *   live       { kind, doc, failures, unreachable, frozen }
+ *   error      { kind, message, recoverable, doc, failures, errorCode }
+ *
+ * Supplying `inlineDoc` selects the frozen-snapshot path. Presence, rather than
+ * truthiness, is intentional: a malformed inline value must render an error and
+ * must never fall through to the network.
+ */
+function createController(ports, options = {}) {
+  const frozen = Object.prototype.hasOwnProperty.call(options, 'inlineDoc');
+  const requiredPorts = ['now', 'render', 'schedule', 'onVisibility'];
+  if (!frozen) requiredPorts.push('fetchDoc');
+  for (const name of requiredPorts) {
+    if (typeof ports?.[name] !== 'function') {
+      throw new TypeError(`controller port ${name} must be a function`);
+    }
+  }
+
+  const inlineDoc = options.inlineDoc;
+  const warmupBeats = options.warmupBeats ?? 96;
+  const warmupDelayMs = options.warmupDelayMs ?? 40;
+  const fetchTimeoutMs = options.fetchTimeoutMs ?? 5000;
+  const debug = options.debug === true;
+
+  if (!Number.isSafeInteger(warmupBeats) || warmupBeats < 0) {
+    throw new TypeError('warmupBeats must be a non-negative safe integer');
+  }
+  if (!Number.isFinite(warmupDelayMs) || warmupDelayMs < 0) {
+    throw new TypeError('warmupDelayMs must be a non-negative finite number');
+  }
+  if (!Number.isFinite(fetchTimeoutMs) || fetchTimeoutMs < 1) {
+    throw new TypeError('fetchTimeoutMs must be a positive finite number');
+  }
+
+  let generation = 0;
+  let stopped = false;
+  let started = false;
+  let startPromise = null;
+  let unsubscribeVisibility = null;
+  let currentDoc = null;
+  let currentDocText = null;
+  let currentState = null;
+  let currentPhase = { kind: 'loading' };
+  let consecutiveFailures = 0;
+  let malformedActive = false;
+  let cancelLiveTimer = null;
+  let reconciliationGeneration = null;
+
+  const isCurrent = (candidate) => !stopped && candidate === generation;
+
+  function emit(phase) {
+    currentPhase = phase;
+    ports.render(currentState, phase);
+  }
+
+  function livePhase() {
+    return {
+      kind: 'live',
+      doc: currentDoc,
+      failures: consecutiveFailures,
+      unreachable: consecutiveFailures >= 3,
+      frozen
+    };
+  }
+
+  function errorPhase(error, recoverable) {
+    return {
+      kind: 'error',
+      message: MALFORMED_INSTANCE_MESSAGE,
+      recoverable,
+      doc: currentDoc,
+      failures: consecutiveFailures,
+      errorCode: typeof error?.code === 'string' ? error.code : null
+    };
+  }
+
+  function loadingFailurePhase(error) {
+    return {
+      kind: 'loading',
+      message: LOADING_FAILURE_MESSAGE,
+      failures: consecutiveFailures,
+      unreachable: consecutiveFailures >= 3,
+      errorCode: typeof error?.code === 'string' ? error.code : null
+    };
+  }
+
+  function waitForTurn(ms, candidate) {
+    return new Promise((resolve) => {
+      ports.schedule(() => resolve(isCurrent(candidate)), ms);
+    });
+  }
+
+  async function fetchWithTimeout(candidate) {
+    const aborter = new AbortController();
+    let settled = false;
+    let cancelTimeout = null;
+    const timeout = new Promise((resolve, reject) => {
+      const maybeCancel = ports.schedule(() => {
+        if (settled) return;
+        aborter.abort();
+        const error = new Error('state fetch timed out');
+        error.code = 'FETCH_TIMEOUT';
+        reject(error);
+      }, fetchTimeoutMs);
+      if (typeof maybeCancel === 'function') cancelTimeout = maybeCancel;
+    });
+
+    try {
+      return await Promise.race([
+        Promise.resolve().then(() => ports.fetchDoc({ signal: aborter.signal })),
+        timeout
+      ]);
+    } finally {
+      settled = true;
+      if (cancelTimeout) cancelTimeout();
+      if (!isCurrent(candidate)) aborter.abort();
+    }
+  }
+
+  function docText(doc) {
+    return JSON.stringify(doc, (_key, value) => {
+      if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+        return value;
+      }
+      return Object.fromEntries(
+        Object.keys(value).sort().map((key) => [key, value[key]])
+      );
+    });
+  }
+
+  function docRevision(doc) {
+    return Object.hasOwn(doc, 'rev') ? doc.rev : 0;
+  }
+
+  function revisionFailure(code) {
+    const error = new Error('fetched document revision was rejected');
+    error.code = code;
+    return error;
+  }
+
+  function advanceTo(doc, state, targetBeat) {
+    if (targetBeat < state.beat) return replay(doc, targetBeat);
+    if (targetBeat > 10_000_000) return replay(doc, targetBeat);
+    let next = state;
+    for (let beat = next.beat + 1; beat <= targetBeat; beat += 1) {
+      next = tick(applyEventsAt(next, doc, beat));
+    }
+    return next;
+  }
+
+  function msToNextBeat(doc, unixMs) {
+    const here = beatAt(doc, unixMs);
+    const beatMs = doc.beat_seconds * 1000;
+    if (beatAt(doc, unixMs + beatMs) === here) return beatMs;
+
+    let low = 1;
+    let high = beatMs;
+    while (low < high) {
+      const middle = Math.floor((low + high) / 2);
+      if (beatAt(doc, unixMs + middle) > here) high = middle;
+      else low = middle + 1;
+    }
+    return low;
+  }
+
+  function armLive(candidate) {
+    if (!isCurrent(candidate) || !currentDoc || !currentState) return;
+    if (cancelLiveTimer) cancelLiveTimer();
+    const delay = msToNextBeat(currentDoc, ports.now());
+
+    let cancelThisTimer = null;
+    const maybeCancel = ports.schedule(() => {
+      if (cancelLiveTimer === cancelThisTimer) cancelLiveTimer = null;
+      if (!isCurrent(candidate)) return;
+      if (advanceHeldState(candidate)) armLive(candidate);
+      if (!frozen && reconciliationGeneration !== candidate) {
+        void fetchReconciliation(candidate);
+      }
+    }, delay);
+    if (typeof maybeCancel === 'function') cancelThisTimer = maybeCancel;
+    cancelLiveTimer = cancelThisTimer;
+  }
+
+  function scheduleInitialRetry(candidate) {
+    ports.schedule(() => {
+      if (!isCurrent(candidate)) return;
+      void sync('retry');
+    }, fetchTimeoutMs);
+  }
+
+  function acceptLiveDoc(doc, text, state) {
+    currentDoc = doc;
+    currentDocText = text;
+    currentState = state;
+    consecutiveFailures = 0;
+    malformedActive = false;
+  }
+
+  function renderHeldStateAfterFailure(candidate, error, malformed) {
+    if (!isCurrent(candidate)) return;
+    consecutiveFailures += 1;
+    malformedActive = malformedActive || malformed;
+
+    if (!currentDoc || !currentState) {
+      // Transport failure is not evidence that the log is malformed. Reserve
+      // the static malformed-instance message for reducer validation errors.
+      emit(malformed ? errorPhase(error, false) : loadingFailurePhase(error));
+      if (!frozen) scheduleInitialRetry(candidate);
+      return;
+    }
+
+    // A failed fetch must not freeze the scheduler. Even if the failure crosses
+    // a boundary, the last good log remains sufficient to advance locally.
+    try {
+      const target = beatAt(currentDoc, ports.now());
+      currentState = advanceTo(currentDoc, currentState, target);
+    } catch (heldError) {
+      malformedActive = true;
+      error = heldError;
+    }
+
+    emit(malformedActive ? errorPhase(error, true) : livePhase());
+    armLive(candidate);
+  }
+
+  function advanceHeldState(candidate) {
+    if (!isCurrent(candidate) || !currentDoc || !currentState) return false;
+    try {
+      const target = beatAt(currentDoc, ports.now());
+      currentState = advanceTo(currentDoc, currentState, target);
+      emit(malformedActive ? errorPhase(null, true) : livePhase());
+      return true;
+    } catch (error) {
+      renderHeldStateAfterFailure(candidate, error, true);
+      return false;
+    }
+  }
+
+  async function warmup(doc, text, candidate) {
+    const targetAtStart = beatAt(doc, ports.now());
+    const firstBeat = Math.max(0, targetAtStart - warmupBeats);
+    let animated = replay(doc, firstBeat);
+    if (!isCurrent(candidate)) return;
+
+    currentDoc = doc;
+    currentDocText = text;
+    currentState = animated;
+    if (firstBeat < targetAtStart) {
+      emit({ kind: 'replaying', beat: firstBeat, doc });
+    }
+
+    for (let beat = firstBeat + 1; beat <= targetAtStart; beat += 1) {
+      if (!(await waitForTurn(warmupDelayMs, candidate))) return;
+      animated = tick(applyEventsAt(animated, doc, beat));
+      currentState = animated;
+      emit({ kind: 'replaying', beat, doc });
+    }
+
+    if (!isCurrent(candidate)) return;
+    if (debug) {
+      const direct = replay(doc, targetAtStart);
+      if (JSON.stringify(direct) !== JSON.stringify(animated)) {
+        throw new Error('animated replay diverged from direct replay');
+      }
+    }
+
+    // The animation itself takes wall-clock time. Re-read the clock before the
+    // first live frame so no historical frame is mislabeled as current.
+    const targetNow = beatAt(doc, ports.now());
+    animated = advanceTo(doc, animated, targetNow);
+    acceptLiveDoc(doc, text, animated);
+    emit(livePhase());
+    armLive(candidate);
+  }
+
+  async function loadFirstDoc(candidate) {
+    emit({ kind: 'loading' });
+    let doc;
+    try {
+      doc = frozen ? inlineDoc : await fetchWithTimeout(candidate);
+    } catch (error) {
+      renderHeldStateAfterFailure(candidate, error, false);
+      return;
+    }
+    if (!isCurrent(candidate)) return;
+
+    try {
+      const text = docText(doc);
+      await warmup(doc, text, candidate);
+    } catch (error) {
+      renderHeldStateAfterFailure(candidate, error, true);
+    }
+  }
+
+  async function fetchReconciliation(candidate) {
+    reconciliationGeneration = candidate;
+    try {
+      let fetched;
+      try {
+        fetched = await fetchWithTimeout(candidate);
+      } catch (error) {
+        renderHeldStateAfterFailure(candidate, error, false);
+        return;
+      }
+      if (!isCurrent(candidate)) return;
+
+      try {
+        const fetchedText = docText(fetched);
+        if (fetchedText !== currentDocText) {
+          const fetchedBeat = beatAt(fetched, ports.now());
+          const heldRev = docRevision(currentDoc);
+          const fetchedRev = docRevision(fetched);
+          if (fetchedRev < heldRev) {
+            renderHeldStateAfterFailure(
+              candidate,
+              revisionFailure('REVISION_STALE'),
+              false
+            );
+            return;
+          }
+          if (fetchedRev === heldRev) {
+            renderHeldStateAfterFailure(
+              candidate,
+              revisionFailure('REVISION_CONFLICT'),
+              false
+            );
+            return;
+          }
+
+          let rebuilt = replay(fetched, fetchedBeat);
+          const resampledBeat = beatAt(fetched, ports.now());
+          rebuilt = advanceTo(fetched, rebuilt, resampledBeat);
+          acceptLiveDoc(fetched, fetchedText, rebuilt);
+        } else {
+          const currentBeat = beatAt(currentDoc, ports.now());
+          currentState = advanceTo(currentDoc, currentState, currentBeat);
+          consecutiveFailures = 0;
+          malformedActive = false;
+        }
+        emit(livePhase());
+        armLive(candidate);
+      } catch (error) {
+        renderHeldStateAfterFailure(candidate, error, true);
+      }
+    } finally {
+      if (reconciliationGeneration === candidate) {
+        reconciliationGeneration = null;
+      }
+    }
+  }
+
+  async function reconcile(candidate) {
+    // Boundary and visibility work is intentionally synchronous up to this
+    // render. Events already in the held log therefore land before any fetch
+    // can resolve (or fail). The boundary timer is armed before reconciliation
+    // so a slow fetch cannot pause held-log progression.
+    if (advanceHeldState(candidate)) armLive(candidate);
+    if (!frozen) await fetchReconciliation(candidate);
+  }
+
+  async function sync(reason = 'manual') {
+    if (stopped) return getSnapshot();
+    const candidate = ++generation;
+    if (currentDoc === null || currentState === null) {
+      await loadFirstDoc(candidate);
+    } else {
+      await reconcile(candidate, reason);
+    }
+    return getSnapshot();
+  }
+
+  function start() {
+    if (startPromise) return startPromise;
+    started = true;
+    const maybeUnsubscribe = ports.onVisibility((visible = true) => {
+      if (visible === false || stopped) return;
+      void sync('visibility');
+    });
+    if (typeof maybeUnsubscribe === 'function') {
+      unsubscribeVisibility = maybeUnsubscribe;
+    }
+    startPromise = sync('start');
+    return startPromise;
+  }
+
+  function stop() {
+    if (stopped) return;
+    stopped = true;
+    generation += 1;
+    if (cancelLiveTimer) cancelLiveTimer();
+    cancelLiveTimer = null;
+    if (unsubscribeVisibility) unsubscribeVisibility();
+  }
+
+  function getSnapshot() {
+    return {
+      started,
+      stopped,
+      generation,
+      frozen,
+      doc: currentDoc,
+      derived: currentState,
+      phase: currentPhase,
+      failures: consecutiveFailures
+    };
+  }
+
+  return { start, sync, stop, getSnapshot };
+}
+
+{
+  const pageCanvas = document.getElementById('polycule');
+  const pageContext = pageCanvas.getContext('2d');
+  const pageColors = {
+    node: '#191817',
+    nodeLabel: 'rgba(68,64,56,0.95)',
+    unclaimedLabel: 'rgba(138,133,124,0.9)',
+    unclaimedStroke: '#8a857c',
+    flash: (amount) => `rgba(179,27,27,${0.35 + 0.6 * amount})`,
+    starve: (time) => `rgba(179,27,27,${Math.min(0.65, 0.45 + 0.2 * Math.sin(time * 2))})`,
+    overdue: 'rgba(29,62,110,0.55)',
+    idle: (alpha) => `rgba(25,24,23,${alpha})`,
+  };
+  const pageNodes = [];
+  const pageFlashes = new Map();
+  let pageNodeByHandle = new Map();
+  let pageNodeIndex = new Map();
+  let pageLayoutEdges = [];
+  let pageLayoutKey = '';
+  let pageLayoutSeed = 42;
+  let pageWidth = 0;
+  let pageHeight = 0;
+  let pageDpr = 1;
+  let pageTime = 0;
+  let pageCurrentDerived = null;
+  let pageCurrentDoc = null;
+  let pageCurrentPhase = null;
+  let pageLastEventKind = '';
+  let pageLiveMessage = '';
+  let pageMessageBeat = null;
+  let pageMessageTime = 0;
+  let pageResizeTimer = null;
+
+  function pageRand() {
+    pageLayoutSeed = (pageLayoutSeed * 16807) % 2147483647;
+    return pageLayoutSeed / 2147483647;
+  }
+
+  function pageResetLayoutRng() {
+    pageLayoutSeed = 42;
+    for (let index = 0; index < 20; index += 1) pageRand();
+  }
+
+  function pageSize() {
+    pageDpr = window.devicePixelRatio || 1;
+    pageWidth = pageCanvas.clientWidth;
+    pageHeight = pageCanvas.clientHeight;
+    pageCanvas.width = pageWidth * pageDpr;
+    pageCanvas.height = pageHeight * pageDpr;
+    pageContext.setTransform(pageDpr, 0, 0, pageDpr, 0, 0);
+  }
+
+  function pageLayoutStep(damping) {
+    for (let index = 0; index < pageNodes.length; index += 1) {
+      const node = pageNodes[index];
+      let forceX = 0;
+      let forceY = 0;
+      for (let otherIndex = 0; otherIndex < pageNodes.length; otherIndex += 1) {
+        if (index === otherIndex) continue;
+        const other = pageNodes[otherIndex];
+        const dx = node.x - other.x;
+        const dy = node.y - other.y;
+        const distanceSquared = dx * dx + dy * dy + 0.01;
+        const repulsion = 52000 / (distanceSquared * Math.sqrt(distanceSquared) + 1);
+        forceX += dx * repulsion;
+        forceY += dy * repulsion;
+      }
+      forceX += (pageWidth / 2 - node.x) * 0.015;
+      forceY += (pageHeight / 2 - node.y) * 0.015;
+      node.vx = (node.vx + forceX) * damping;
+      node.vy = (node.vy + forceY) * damping;
+    }
+    for (const edge of pageLayoutEdges) {
+      const a = pageNodes[edge.a];
+      const b = pageNodes[edge.b];
+      if (!a || !b) continue;
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const distance = Math.sqrt(dx * dx + dy * dy) + 0.01;
+      const force = (distance - 100) * 0.02;
+      a.vx += (dx / distance) * force;
+      a.vy += (dy / distance) * force;
+      b.vx -= (dx / distance) * force;
+      b.vy -= (dy / distance) * force;
+    }
+    for (const node of pageNodes) {
+      node.x += node.vx;
+      node.y += node.vy;
+    }
+  }
+
+  function pageFit() {
+    if (pageNodes.length === 0) return;
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (const node of pageNodes) {
+      minX = Math.min(minX, node.sx);
+      maxX = Math.max(maxX, node.sx);
+      minY = Math.min(minY, node.sy);
+      maxY = Math.max(maxY, node.sy);
+    }
+    const padding = { left: 84, right: 150, top: 40, bottom: 36 };
+    for (const node of pageNodes) {
+      node.bx = padding.left + ((node.sx - minX) / (maxX - minX || 1))
+        * (pageWidth - padding.left - padding.right);
+      node.by = padding.top + ((node.sy - minY) / (maxY - minY || 1))
+        * (pageHeight - padding.top - padding.bottom);
+    }
+  }
+
+  function pageSettle(derived) {
+    pageSize();
+    pageResetLayoutRng();
+    pageNodes.length = 0;
+    pageNodeByHandle = new Map();
+    pageNodeIndex = new Map();
+    for (let index = 0; index < derived.persons.length; index += 1) {
+      const person = derived.persons[index];
+      const angle = (index / derived.persons.length) * Math.PI * 2;
+      const node = {
+        handle: person.handle,
+        claimed: person.claimed,
+        x: pageWidth / 2 + Math.cos(angle) * (pageHeight * 0.30) + (pageRand() - 0.5) * 40,
+        y: pageHeight / 2 + Math.sin(angle) * (pageHeight * 0.30) + (pageRand() - 0.5) * 40,
+        vx: 0,
+        vy: 0,
+        phase: pageRand() * Math.PI * 2,
+      };
+      pageNodes.push(node);
+      pageNodeByHandle.set(person.handle, node);
+      pageNodeIndex.set(person.handle, index);
+    }
+    pageLayoutEdges = derived.edges.map((edge) => ({
+      a: pageNodeIndex.get(edge.a),
+      b: pageNodeIndex.get(edge.b),
+    }));
+    for (let iteration = 0; iteration < 600; iteration += 1) pageLayoutStep(0.8);
+    for (const node of pageNodes) {
+      node.sx = node.x;
+      node.sy = node.y;
+    }
+    pageFit();
+  }
+
+  function pageMarkAttended(derived) {
+    if (!pageCurrentDerived || derived.beat <= pageCurrentDerived.beat) return;
+    const now = performance.now();
+    for (const edge of derived.edges) {
+      if (edge.wait === 0 && edge.lastAttendedBeat === derived.beat) {
+        pageFlashes.set(edge.id, now);
+      }
+    }
+  }
+
+  function pageUpdateText(derived, phase) {
+    const values = abstractValues(derived);
+    document.getElementById('n-abs').textContent = values.n;
+    document.getElementById('m-abs').textContent = values.m;
+    document.getElementById('rho-abs').textContent = values.rhoHat;
+    document.getElementById('beat-abs').textContent = values.beat;
+    document.getElementById('beat-inline').textContent = values.beat;
+    document.getElementById('statline').textContent = statline(derived);
+    document.getElementById('viol-inline').textContent = violationSentence(derived);
+    document.getElementById('t1-body').innerHTML = tableRowsHtml(derived);
+
+    if (phase.kind === 'replaying') {
+      document.getElementById('evline').textContent = evline(derived, { phase: 'replaying' });
+    } else if (phase.kind === 'live' || phase.kind === 'error') {
+      const now = Date.now();
+      if (pageMessageBeat !== derived.beat) {
+        const choice = evlineChoice(derived, { lastEventKind: pageLastEventKind });
+        pageLastEventKind = choice.kind;
+        pageLiveMessage = choice.text;
+        pageMessageBeat = derived.beat;
+        pageMessageTime = now;
+      }
+      const showCountdown = pageCurrentDoc
+        && now - pageMessageTime >= 1000
+        && beatAt(pageCurrentDoc, now) === derived.beat;
+      const normalLine = evline(derived, {
+        phase: 'live',
+        message: showCountdown ? undefined : pageLiveMessage,
+        countdown: showCountdown ? nextBeatCountdown(pageCurrentDoc, now) : undefined,
+        unreachable: phase.unreachable,
+      });
+      document.getElementById('evline').textContent = phase.kind === 'error'
+        ? `${normalLine} · ${phase.message}`
+        : normalLine;
+    }
+  }
+
+  function pageRender(derived, phase) {
+    pageCurrentPhase = phase;
+    if (phase.kind === 'loading') {
+      document.getElementById('evline').textContent = phase.message
+        ?? evline(null, { phase: 'loading' });
+      return;
+    }
+    if (phase.kind === 'error' && !derived) {
+      document.getElementById('evline').textContent = evline(derived, {
+        phase: 'error',
+        message: phase.message,
+      });
+      return;
+    }
+    if (!derived) return;
+
+    pageMarkAttended(derived);
+    const nextLayoutKey = derived.persons.map((person) => person.handle).join('|');
+    if (nextLayoutKey !== pageLayoutKey) {
+      pageLayoutKey = nextLayoutKey;
+      pageSettle(derived);
+    } else {
+      for (const person of derived.persons) {
+        const node = pageNodeByHandle.get(person.handle);
+        if (node) node.claimed = person.claimed;
+      }
+    }
+    pageCurrentDerived = derived;
+    if (phase.doc) pageCurrentDoc = phase.doc;
+    pageUpdateText(derived, phase);
+  }
+
+  function pageDraw() {
+    pageTime += 0.016;
+    const now = performance.now();
+    for (const node of pageNodes) {
+      node.x = node.bx + Math.sin(pageTime * 0.5 + node.phase) * 4;
+      node.y = node.by + Math.cos(pageTime * 0.4 + node.phase * 1.7) * 4;
+    }
+    pageContext.clearRect(0, 0, pageWidth, pageHeight);
+    if (pageCurrentDerived) {
+      for (const edge of pageCurrentDerived.edges) {
+        const a = pageNodeByHandle.get(edge.a);
+        const b = pageNodeByHandle.get(edge.b);
+        if (!a || !b) continue;
+        pageContext.beginPath();
+        pageContext.moveTo(a.x, a.y);
+        pageContext.lineTo(b.x, b.y);
+        const age = now - (pageFlashes.get(edge.id) ?? -1e9);
+        if (age < 900) {
+          const amount = 1 - age / 900;
+          pageContext.strokeStyle = pageColors.flash(amount);
+          pageContext.setLineDash([]);
+          pageContext.lineWidth = 1.3 + 1.5 * amount;
+        } else if (edge.suspended && edge.wait > 2 * edge.f) {
+          pageContext.strokeStyle = pageColors.starve(pageTime);
+          pageContext.setLineDash([4, 5]);
+          pageContext.lineWidth = 1.3;
+        } else if (!edge.suspended && edge.wait >= edge.f) {
+          pageContext.strokeStyle = pageColors.overdue;
+          pageContext.setLineDash([]);
+          pageContext.lineWidth = 1.5;
+        } else {
+          const sourceIndex = pageNodeIndex.get(edge.a) ?? 0;
+          const alpha = 0.14 + 0.12
+            * (0.5 + 0.5 * Math.sin(pageTime * (6 / edge.f) + sourceIndex));
+          pageContext.strokeStyle = pageColors.idle(alpha);
+          pageContext.setLineDash([]);
+          pageContext.lineWidth = edge.f <= 2 ? 1.6 : edge.f <= 5 ? 1.1 : 0.85;
+        }
+        pageContext.stroke();
+        pageContext.setLineDash([]);
+      }
+    }
+    pageContext.font = '10.5px "IBM Plex Mono", monospace';
+    for (const node of pageNodes) {
+      const radius = 4 + Math.sin(pageTime * 1.2 + node.phase) * 0.5;
+      pageContext.beginPath();
+      pageContext.arc(node.x, node.y, radius, 0, Math.PI * 2);
+      if (node.claimed) {
+        pageContext.fillStyle = pageColors.node;
+        pageContext.fill();
+      } else {
+        pageContext.strokeStyle = pageColors.unclaimedStroke;
+        pageContext.lineWidth = 1.2;
+        pageContext.stroke();
+      }
+      pageContext.fillStyle = node.claimed
+        ? pageColors.nodeLabel
+        : pageColors.unclaimedLabel;
+      const label = `@${node.handle}`;
+      if (node.x > pageWidth - 125) {
+        const labelWidth = pageContext.measureText(label).width;
+        pageContext.fillText(label, node.x - 9 - labelWidth, node.y + 3.5);
+      } else {
+        pageContext.fillText(label, node.x + 9, node.y + 3.5);
+      }
+    }
+    requestAnimationFrame(pageDraw);
+  }
+
+  function pageUpdateCountdown() {
+    if (!pageCurrentDerived || !pageCurrentDoc || pageCurrentPhase?.kind !== 'live') return;
+    const now = Date.now();
+    if (now - pageMessageTime < 1000) return;
+    if (beatAt(pageCurrentDoc, now) !== pageCurrentDerived.beat) return;
+    const countdown = nextBeatCountdown(pageCurrentDoc, now);
+    document.getElementById('evline').textContent = evline(pageCurrentDerived, {
+      phase: 'live',
+      countdown,
+      unreachable: pageCurrentPhase.unreachable,
+    });
+  }
+
+  const pageStateElement = document.getElementById('state-data');
+  const pageStateText = pageStateElement.textContent.trim();
+  const pageHasInlineState = pageStateText.length > 0;
+  let pageInlineDoc;
+  if (pageHasInlineState) {
+    try {
+      pageInlineDoc = JSON.parse(pageStateText);
+    } catch {
+      pageInlineDoc = { version: null };
+    }
+  }
+
+  const pagePorts = {
+    now: () => Date.now(),
+    render: pageRender,
+    schedule: (fn, milliseconds) => {
+      const timer = setTimeout(fn, milliseconds);
+      return () => clearTimeout(timer);
+    },
+    onVisibility: (callback) => {
+      const listener = () => {
+        if (!document.hidden) callback();
+      };
+      document.addEventListener('visibilitychange', listener);
+      return () => document.removeEventListener('visibilitychange', listener);
+    },
+  };
+
+  
+
+  const pageControllerOptions = {
+    debug: new URLSearchParams(window.location.search).get('debug') === '1',
+  };
+  if (pageHasInlineState) pageControllerOptions.inlineDoc = pageInlineDoc;
+  const pageController = createController(pagePorts, pageControllerOptions);
+
+  pageSize();
+  pageDraw();
+  setInterval(pageUpdateCountdown, 1000);
+  window.addEventListener('resize', () => {
+    clearTimeout(pageResizeTimer);
+    pageResizeTimer = setTimeout(() => {
+      pageSize();
+      pageFit();
+    }, 150);
+  });
+  window.addEventListener('beforeunload', () => pageController.stop());
+  pageController.start();
+}
+</script>
+</body>
+</html>
